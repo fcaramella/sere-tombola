@@ -12,10 +12,18 @@ interface PrintViewProps {
   drawn: number[];
 }
 
+function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    out.push(items.slice(i, i + size));
+  }
+  return out;
+}
+
 export function PrintView({ drawn }: PrintViewProps) {
   const [mode, setMode] = useState<'cartelle' | 'tabellone'>('cartelle');
   const [printCount, setPrintCount] = useState<number>(6);
-  const [printSize, setPrintSize] = useState<PrintSize>('grandi');
+  const [printSize, setPrintSize] = useState<PrintSize>('standard');
   const [bw, setBw] = useState(false);
   const [includeDrawn, setIncludeDrawn] = useState(true);
   const [largeBoard, setLargeBoard] = useState(false);
@@ -36,55 +44,36 @@ export function PrintView({ drawn }: PrintViewProps) {
   };
 
   const perPage = printSize === 'giganti' ? 2 : printSize === 'grandi' ? 3 : 6;
-  const totalPages = Math.ceil(sheetCartelle.length / perPage);
+  const isLandscape =
+    mode === 'cartelle' ? printSize === 'standard' || printSize === 'giganti' : false;
+  const pages = useMemo(() => chunk(sheetCartelle, perPage), [sheetCartelle, perPage]);
+  const totalPages = mode === 'cartelle' ? pages.length : largeBoard ? 2 : 1;
 
-  const sizeMeta: Record<PrintSize, { label: string; sub: string }> = {
-    standard: { label: 'Standard', sub: '6 per foglio' },
-    grandi: { label: 'Grandi', sub: '3 per foglio' },
-    giganti: { label: 'Giganti', sub: '2 per foglio' },
+  const sizeMeta: Record<PrintSize, { label: string; sub: string; orient: string }> = {
+    standard: { label: 'Standard', sub: '6 per foglio (2×3)', orient: 'A4 Orizzontale' },
+    grandi: { label: 'Grandi', sub: '3 per foglio (1×3)', orient: 'A4 Verticale' },
+    giganti: { label: 'Giganti', sub: '2 per foglio (1×2)', orient: 'A4 Orizzontale' },
   };
 
-  const cellTextClass =
-    printSize === 'giganti'
-      ? 'text-xl sm:text-3xl md:text-4xl print:text-[32px] print:leading-none'
-      : printSize === 'grandi'
-      ? 'text-base sm:text-2xl print:text-[24px] print:leading-none'
-      : 'text-xs sm:text-sm print:text-[13px] print:leading-none';
-
-  const cellBoxClass =
-    printSize === 'giganti'
-      ? 'aspect-[1/1.15] rounded-lg border-2'
-      : printSize === 'grandi'
-      ? 'aspect-[1/1.05] rounded-md border-[1.5px]'
-      : 'aspect-square rounded border';
-
-  const cardInnerPadding =
-    printSize === 'giganti'
-      ? 'p-3 sm:p-4 print:p-3.5'
-      : printSize === 'grandi'
-      ? 'p-2.5 sm:p-3.5 print:p-2.5'
-      : 'p-2 print:p-1.5';
-
-  const cutWrapPadding =
-    printSize === 'giganti'
-      ? 'p-3 sm:p-4 print:p-3'
-      : printSize === 'grandi'
-      ? 'p-2.5 sm:p-3 print:p-2.5'
-      : 'p-2 print:p-1.5';
+  // Dynamic @page rule so browser print dialog automatically picks the right A4 orientation
+  const pageStyleCss = isLandscape
+    ? `@page { size: A4 landscape; margin: 8mm; }`
+    : `@page { size: A4 portrait; margin: 8mm; }`;
 
   return (
     <div className="space-y-4">
+      <style>{pageStyleCss}</style>
+
       {/* Guided Print Controls (hidden when printing) */}
       <div className="no-print t-surface rounded-3xl border p-4 shadow-lg shadow-slate-900/5 sm:p-5">
         <div className="space-y-4">
-          {/* Header */}
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="t-primary-text font-display text-xl font-bold">
                 Stampa guidata A4
               </h2>
               <p className="t-muted text-xs">
-                Senza titolo sul foglio e con <strong>linee tratteggiate di taglio</strong> per ogni grandezza.
+                Impaginazione reale su foglio A4, senza titolo stampato e con <strong>linee tratteggiate di taglio</strong>.
               </p>
             </div>
             <label className="t-soft t-ink inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold">
@@ -98,9 +87,8 @@ export function PrintView({ drawn }: PrintViewProps) {
             </label>
           </div>
 
-          {/* 3 Guided Steps */}
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_1fr_auto] lg:items-stretch">
-            {/* Step 1: What */}
+            {/* Step 1 */}
             <div className="t-soft rounded-2xl border p-3">
               <div className="t-muted mb-2 text-[10px] font-extrabold uppercase tracking-wider">
                 1 · Cosa stampare
@@ -129,10 +117,10 @@ export function PrintView({ drawn }: PrintViewProps) {
               </div>
             </div>
 
-            {/* Step 2: Size & count */}
+            {/* Step 2 */}
             <div className="t-soft rounded-2xl border p-3">
               <div className="t-muted mb-2 text-[10px] font-extrabold uppercase tracking-wider">
-                2 · Dimensione e quantità
+                2 · Formato e quantità
               </div>
 
               {mode === 'cartelle' ? (
@@ -149,14 +137,16 @@ export function PrintView({ drawn }: PrintViewProps) {
                             : 't-border t-ink bg-white hover:brightness-95'
                         }`}
                       >
-                        <span className="text-xs font-extrabold">{sizeMeta[sz].label}</span>
-                        <span
-                          className={`ml-1.5 text-[10px] font-medium ${
+                        <div className="text-xs font-extrabold leading-tight">
+                          {sizeMeta[sz].label}
+                        </div>
+                        <div
+                          className={`text-[10px] font-medium ${
                             printSize === sz ? 'opacity-85' : 't-muted'
                           }`}
                         >
-                          {sizeMeta[sz].sub}
-                        </span>
+                          {sizeMeta[sz].sub} · {sizeMeta[sz].orient}
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -164,7 +154,7 @@ export function PrintView({ drawn }: PrintViewProps) {
                   <select
                     value={printCount}
                     onChange={(e) => handleCountChange(Number(e.target.value))}
-                    className="t-border t-ink rounded-xl border bg-white px-3 py-1.5 text-xs font-bold"
+                    className="t-border t-ink rounded-xl border bg-white px-3 py-2 text-xs font-bold"
                   >
                     <option value={2}>2 cartelle</option>
                     <option value={3}>3 cartelle</option>
@@ -177,7 +167,7 @@ export function PrintView({ drawn }: PrintViewProps) {
                   <button
                     type="button"
                     onClick={handleRegenerate}
-                    className="t-primary-soft inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold hover:brightness-95"
+                    className="t-primary-soft inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold hover:brightness-95"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Rigenera
@@ -220,8 +210,8 @@ export function PrintView({ drawn }: PrintViewProps) {
               )}
             </div>
 
-            {/* Step 3: Print */}
-            <div className="t-soft flex flex-col justify-between rounded-2xl border p-3 lg:min-w-[190px]">
+            {/* Step 3 */}
+            <div className="t-soft flex flex-col justify-between rounded-2xl border p-3 lg:min-w-[180px]">
               <div className="t-muted mb-2 text-[10px] font-extrabold uppercase tracking-wider">
                 3 · Stampa
               </div>
@@ -236,17 +226,16 @@ export function PrintView({ drawn }: PrintViewProps) {
             </div>
           </div>
 
-          {/* Summary & Tip */}
           <div className="flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:justify-between">
             <div className="t-ink inline-flex items-center gap-1.5 font-semibold">
               <Scissors className="t-primary-text h-3.5 w-3.5" />
               {mode === 'cartelle' ? (
                 <span>
-                  Pronte <strong>{sheetCartelle.length} cartelle {sizeMeta[printSize].label.toLowerCase()}</strong> su{' '}
+                  Anteprima reale: <strong>{sheetCartelle.length} cartelle {sizeMeta[printSize].label.toLowerCase()}</strong> su{' '}
                   <strong>
-                    {totalPages} {totalPages === 1 ? 'foglio A4' : 'fogli A4'}
-                  </strong>{' '}
-                  con bordo tratteggiato per il taglio.
+                    {totalPages} {totalPages === 1 ? 'foglio' : 'fogli'} {sizeMeta[printSize].orient}
+                  </strong>
+                  .
                 </span>
               ) : (
                 <span>
@@ -256,142 +245,192 @@ export function PrintView({ drawn }: PrintViewProps) {
               )}
             </div>
             <span className="t-muted text-[11px]">
-              Suggerimento: disattiva &ldquo;Intestazioni e piè di pagina&rdquo; nel pannello di stampa.
+              Nel pannello di stampa verifica <strong>{isLandscape ? 'Orizzontale' : 'Verticale'}</strong>, scala <strong>100%</strong> e disattiva intestazioni/piè di pagina.
             </span>
           </div>
         </div>
       </div>
 
-      {/* Printable Preview Sheet (NO title printed!) */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none sm:p-5">
+      {/* Printable Preview & Actual Print Pages */}
+      <div className="space-y-6 print:space-y-0">
         {mode === 'tabellone' ? (
-          <div
-            className={
-              largeBoard
-                ? 'grid grid-cols-1 gap-5'
-                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2'
-            }
-          >
-            {blocks.map((block, bIdx) => (
+          (largeBoard ? [blocks.slice(0, 3), blocks.slice(3, 6)] : [blocks]).map(
+            (pageBlocks, pIdx, allPages) => (
               <div
-                key={bIdx}
-                className={`print-break-avoid relative rounded-xl border-2 border-dashed p-3 ${
-                  largeBoard && bIdx === 2 ? 'print-page-break' : ''
-                } ${bw ? 'border-slate-600' : 'border-slate-400'}`}
+                key={pIdx}
+                className={`print-sheet mx-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-md sm:p-6 ${
+                  pIdx < allPages.length - 1 ? 'print-page-break' : ''
+                }`}
               >
-                <Scissors
-                  aria-hidden="true"
-                  className="absolute -left-2 -top-2 h-3.5 w-3.5 bg-white text-slate-500"
-                />
-                <div
-                  className={`rounded-xl border-2 p-2.5 ${
-                    bw ? 'border-black' : 'border-[var(--primary)]/75'
-                  }`}
-                >
-                  <div className={`grid grid-cols-5 ${largeBoard ? 'gap-2.5' : 'gap-1.5'}`}>
-                    {block.flat().map((n) => {
-                      const marked = includeDrawn && drawnSet.has(n);
-                      return (
-                        <div
-                          key={n}
-                          className={`flex aspect-square items-center justify-center rounded-full border-2 font-black ${
-                            largeBoard
-                              ? 'text-2xl sm:text-4xl print:text-4xl'
-                              : 'text-base sm:text-lg'
-                          } ${
-                            marked
-                              ? bw
-                                ? 'border-black bg-black text-white'
-                                : 't-primary border-[var(--primary-dark)]'
-                              : bw
-                              ? 'border-black text-black'
-                              : 't-soft t-ink t-border'
-                          }`}
-                        >
-                          {n}
-                        </div>
-                      );
-                    })}
-                  </div>
+                <div className="no-print t-muted mb-3 text-center text-[11px] font-bold uppercase tracking-wider">
+                  Foglio {pIdx + 1} di {allPages.length} · A4 Verticale
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div
-            className={`grid gap-3 ${
-              printSize === 'standard'
-                ? 'grid-cols-1 md:grid-cols-2 print:grid-cols-2 print:gap-3'
-                : printSize === 'grandi'
-                ? 'grid-cols-1 print:grid-cols-1 print:gap-4'
-                : 'grid-cols-1 print:grid-cols-1 print:gap-6'
-            }`}
-          >
-            {sheetCartelle.map((cartella, idx) => (
-              /* Dashed Cut Line Wrapper for ALL sizes */
-              <div
-                key={cartella.id}
-                className={`print-break-avoid relative rounded-xl border-2 border-dashed ${cutWrapPadding} ${
-                  (idx + 1) % perPage === 0 && idx < sheetCartelle.length - 1
-                    ? 'print-page-break'
-                    : ''
-                } ${bw ? 'border-slate-700' : 'border-slate-400'}`}
-              >
-                <Scissors
-                  aria-hidden="true"
-                  className="absolute -top-2 left-3 h-3.5 w-3.5 bg-white text-slate-500"
-                />
-
-                {/* Actual Cartella */}
                 <div
-                  className={`rounded-xl border-2 ${cardInnerPadding} ${
-                    bw ? 'border-black bg-white' : 't-soft border-[var(--primary)]'
-                  }`}
+                  className={
+                    largeBoard
+                      ? 'grid grid-cols-1 gap-5'
+                      : 'grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2'
+                  }
                 >
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <span
-                      className={`font-black uppercase tracking-wider ${
-                        printSize === 'giganti' ? 'text-sm' : 'text-[11px]'
-                      } ${bw ? 'text-black' : 't-primary-text'}`}
+                  {pageBlocks.map((block, bIdx) => (
+                    <div
+                      key={bIdx}
+                      className={`print-break-avoid relative rounded-xl border-2 border-dashed p-3 ${
+                        bw ? 'border-slate-700' : 'border-slate-400'
+                      }`}
                     >
-                      {cartella.label}
-                    </span>
-                    <span className="text-[10px] font-semibold text-slate-500">1–90</span>
-                  </div>
-                  <div
-                    className={`grid grid-cols-9 ${
-                      printSize === 'giganti'
-                        ? 'gap-1.5'
-                        : printSize === 'grandi'
-                        ? 'gap-1'
-                        : 'gap-0.5 sm:gap-1'
-                    }`}
-                  >
-                    {cartella.grid.map((row, rIdx) =>
-                      row.map((cell, cIdx) => (
-                        <div
-                          key={`${rIdx}-${cIdx}`}
-                          className={`flex items-center justify-center font-black ${cellBoxClass} ${cellTextClass} ${
-                            cell === null
-                              ? bw
-                                ? 'border-slate-300 bg-slate-100'
-                                : 't-border bg-[var(--primary-soft)]/50'
-                              : bw
-                              ? 'border-black bg-white text-black'
-                              : printSize === 'giganti'
-                              ? 'border-[var(--primary)] bg-white text-black'
-                              : 'border-[var(--border-strong)] bg-white text-slate-950'
-                          }`}
-                        >
-                          {cell ?? ''}
+                      <Scissors
+                        aria-hidden="true"
+                        className="absolute -top-2 left-3 h-3.5 w-3.5 bg-white text-slate-500"
+                      />
+                      <div
+                        className={`rounded-xl border-2 p-2.5 ${
+                          bw ? 'border-black' : 'border-[var(--primary)]/80'
+                        }`}
+                      >
+                        <div className={`grid grid-cols-5 ${largeBoard ? 'gap-2.5' : 'gap-1.5'}`}>
+                          {block.flat().map((n) => {
+                            const marked = includeDrawn && drawnSet.has(n);
+                            return (
+                              <div
+                                key={n}
+                                className={`flex aspect-square items-center justify-center rounded-full border-2 font-black ${
+                                  largeBoard
+                                    ? 'text-2xl sm:text-4xl print:text-4xl'
+                                    : 'text-base sm:text-lg'
+                                } ${
+                                  marked
+                                    ? bw
+                                      ? 'border-black bg-black text-white'
+                                      : 't-primary border-[var(--primary-dark)]'
+                                    : bw
+                                    ? 'border-black text-black'
+                                    : 't-soft t-ink t-border'
+                                }`}
+                              >
+                                {n}
+                              </div>
+                            );
+                          })}
                         </div>
-                      ))
-                    )}
-                  </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
+            )
+          )
+        ) : (
+          pages.map((pageCards, pIdx) => (
+            <div
+              key={pIdx}
+              className={`print-sheet mx-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-md sm:p-5 ${
+                pIdx < pages.length - 1 ? 'print-page-break' : ''
+              } ${
+                isLandscape
+                  ? 'max-w-[1050px] print:h-[192mm] print:w-full'
+                  : 'max-w-[780px] print:h-[279mm] print:w-full'
+              }`}
+            >
+              <div className="no-print t-muted mb-3 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
+                <span>
+                  Foglio {pIdx + 1} di {pages.length}
+                </span>
+                <span>
+                  {sizeMeta[printSize].orient} · {sizeMeta[printSize].sub}
+                </span>
+              </div>
+
+              {/* Exact real-world grid layout */}
+              <div
+                className={
+                  printSize === 'standard'
+                    ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 print:h-full print:grid-cols-2 print:grid-rows-3 print:gap-[4mm]'
+                    : printSize === 'grandi'
+                    ? 'grid grid-cols-1 gap-4 print:h-full print:grid-cols-1 print:grid-rows-3 print:gap-[5mm]'
+                    : 'grid grid-cols-1 gap-5 print:h-full print:grid-cols-1 print:grid-rows-2 print:gap-[6mm]'
+                }
+              >
+                {pageCards.map((cartella) => (
+                  <div
+                    key={cartella.id}
+                    className={`print-break-avoid relative flex flex-col rounded-xl border-2 border-dashed ${
+                      printSize === 'standard'
+                        ? 'p-2.5 print:p-[2.5mm]'
+                        : printSize === 'grandi'
+                        ? 'p-3 print:p-[3.5mm]'
+                        : 'p-3.5 print:p-[4.5mm]'
+                    } ${bw ? 'border-slate-700' : 'border-slate-400'}`}
+                  >
+                    <Scissors
+                      aria-hidden="true"
+                      className="absolute -top-2 left-3 h-3.5 w-3.5 bg-white text-slate-500"
+                    />
+
+                    <div
+                      className={`flex h-full flex-col justify-between rounded-xl border-2 ${
+                        printSize === 'standard'
+                          ? 'p-2 print:p-[2.5mm]'
+                          : printSize === 'grandi'
+                          ? 'p-3 print:p-[3.5mm]'
+                          : 'p-4 print:p-[4.5mm]'
+                      } ${bw ? 'border-black bg-white' : 't-soft border-[var(--primary)]'}`}
+                    >
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <span
+                          className={`font-black uppercase tracking-wider ${
+                            printSize === 'giganti'
+                              ? 'text-sm print:text-[13pt]'
+                              : printSize === 'grandi'
+                              ? 'text-xs print:text-[11pt]'
+                              : 'text-[10px] print:text-[9pt]'
+                          } ${bw ? 'text-black' : 't-primary-text'}`}
+                        >
+                          {cartella.label}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-500">1–90</span>
+                      </div>
+
+                      <div
+                        className={`grid flex-1 grid-cols-9 ${
+                          printSize === 'standard'
+                            ? 'gap-1 print:gap-[1.2mm]'
+                            : printSize === 'grandi'
+                            ? 'gap-1.5 print:gap-[1.8mm]'
+                            : 'gap-2 print:gap-[2.5mm]'
+                        }`}
+                      >
+                        {cartella.grid.map((row, rIdx) =>
+                          row.map((cell, cIdx) => (
+                            <div
+                              key={`${rIdx}-${cIdx}`}
+                              className={`flex items-center justify-center font-black leading-none ${
+                                printSize === 'giganti'
+                                  ? 'min-h-[44px] rounded-lg border-2 text-2xl sm:text-4xl print:min-h-0 print:text-[30pt]'
+                                  : printSize === 'grandi'
+                                  ? 'min-h-[36px] rounded-lg border-2 text-xl sm:text-3xl print:min-h-0 print:text-[23pt]'
+                                  : 'min-h-[30px] rounded border text-sm sm:text-lg print:min-h-0 print:text-[15pt]'
+                              } ${
+                                cell === null
+                                  ? bw
+                                    ? 'border-slate-300 bg-slate-100'
+                                    : 't-border bg-[var(--primary-soft)]/55'
+                                  : bw
+                                  ? 'border-black bg-white text-black'
+                                  : 'border-[var(--primary)]/70 bg-white text-slate-950'
+                              }`}
+                            >
+                              {cell ?? ''}
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
         )}
       </div>
     </div>
