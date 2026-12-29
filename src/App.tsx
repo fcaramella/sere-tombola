@@ -158,11 +158,20 @@ export default function App() {
     };
   }, []);
 
+  // Sync semantic CSS theme attribute on documentElement
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', settings.theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', settings.theme === 'natale' ? '#7f1d3a' : '#1b4375');
+    }
+  }, [settings.theme]);
+
   const fireConfetti = useCallback((big = false) => {
     const colors =
       settings.theme === 'natale'
-        ? ['#b91c1c', '#fbbf24', '#166534', '#fef3c7']
-        : ['#1d4ed8', '#fbbf24', '#dc2626', '#ffffff'];
+        ? ['#9b1c3d', '#c88a1e', '#1b4d3e', '#faedc7']
+        : ['#1b4375', '#d99b16', '#1e6b52', '#e6eff9'];
     confetti({
       particleCount: big ? 140 : 80,
       spread: big ? 100 : 75,
@@ -383,49 +392,29 @@ export default function App() {
   const isNatale = settings.theme === 'natale';
 
   return (
-    <div
-      className={`min-h-screen transition-colors duration-300 ${
-        isNatale ? 'festive-bg' : 'classic-bg'
-      }`}
-    >
+    <div data-theme={settings.theme} className="app-bg min-h-screen transition-colors duration-300">
       {/* Top Navigation Bar */}
-      <header
-        className={`no-print sticky top-0 z-30 border-b backdrop-blur-md ${
-          isNatale
-            ? 'border-amber-200/70 bg-surface/90 text-ink'
-            : 'border-slate-200 bg-white/90 text-slate-900'
-        }`}
-      >
+      <header className="no-print t-surface sticky top-0 z-30 border-b backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
           {/* Brand */}
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5 md:flex-none">
-            <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-gold-300 font-display text-sm font-extrabold text-amber-50 shadow-sm sm:h-10 sm:w-10 sm:text-base ${
-                isNatale ? 'tombola-chip' : 'tombola-chip-classic'
-              }`}
-            >
+            <div className="tombola-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[var(--accent)]/80 font-display text-sm font-extrabold text-white shadow-sm sm:h-10 sm:w-10 sm:text-base">
               90
             </div>
             <div className="min-w-0">
-              <h1
-                className={`truncate font-display text-sm font-extrabold leading-tight tracking-tight sm:text-xl ${
-                  isNatale ? 'text-crimson-900' : 'text-blue-950'
-                }`}
-              >
+              <h1 className="t-primary-text truncate font-display text-sm font-extrabold leading-tight tracking-tight sm:text-xl">
                 La Tombola di Serena
               </h1>
-              <p className="hidden text-[11px] font-medium text-ink-muted sm:block">
-                {isNatale ? 'Amarena & Oro · Tabellone, cartelle e stampa' : 'Blu Majolica · Tabellone, cartelle e stampa'}
+              <p className="t-muted hidden text-[11px] font-medium sm:block">
+                {isNatale
+                  ? 'Amarena & Oro · Tabellone, cartelle e stampa'
+                  : 'Blu Majolica · Tabellone, cartelle e stampa'}
               </p>
             </div>
           </div>
 
           {/* Primary Tabs (desktop) */}
-          <nav
-            className={`hidden items-center gap-1 rounded-2xl border p-1 md:flex ${
-              isNatale ? 'border-amber-200/70 bg-cream' : 'border-slate-200 bg-slate-100'
-            }`}
-          >
+          <nav className="t-soft hidden items-center gap-1 rounded-2xl border p-1 md:flex">
             {[
               { id: 'tabellone' as AppTab, label: 'Tabellone', icon: LayoutGrid },
               { id: 'cartelle' as AppTab, label: 'Cartelle', icon: Ticket },
@@ -436,11 +425,7 @@ export default function App() {
                 type="button"
                 onClick={() => setTab(id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-sm font-bold transition ${
-                  tab === id
-                    ? isNatale
-                      ? 'bg-crimson-800 text-amber-50 shadow-sm'
-                      : 'bg-blue-900 text-white shadow-sm'
-                    : 'text-ink-muted hover:text-ink'
+                  tab === id ? 't-primary shadow-sm' : 't-muted hover:text-[var(--ink)]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -455,7 +440,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleInstall}
-                className="inline-flex h-9 items-center gap-1 rounded-xl bg-crimson-800 px-2.5 text-xs font-bold text-amber-50 shadow-sm transition hover:bg-crimson-900 sm:gap-1.5 sm:px-3"
+                className="t-primary inline-flex h-9 items-center gap-1 rounded-xl px-2.5 text-xs font-bold shadow-sm transition sm:gap-1.5 sm:px-3"
                 aria-label="Installa app"
                 title="Installa sul dispositivo"
               >
@@ -466,7 +451,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted transition hover:bg-stone-200/60 hover:text-ink"
+              className="t-muted flex h-9 w-9 items-center justify-center rounded-xl transition hover:bg-black/5 hover:text-[var(--ink)]"
               title={settings.soundEnabled ? 'Disattiva audio' : 'Attiva audio'}
               aria-label={settings.soundEnabled ? 'Disattiva audio' : 'Attiva audio'}
             >
@@ -479,10 +464,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-cream px-2.5 text-xs font-bold text-ink transition hover:border-amber-300 hover:bg-amber-50 sm:px-3"
+              className="t-soft t-ink inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition hover:brightness-95 sm:px-3"
               aria-label="Apri impostazioni"
             >
-              <Settings className="h-4 w-4 text-crimson-800" />
+              <Settings className="t-primary-text h-4 w-4" />
               <span className="hidden sm:inline">Opzioni</span>
             </button>
           </div>
@@ -530,7 +515,7 @@ export default function App() {
       </main>
 
       {/* Bottom Mobile Navigation */}
-      <nav className="no-print fixed bottom-0 left-0 right-0 z-30 border-t border-amber-200/80 bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-2xl backdrop-blur-md md:hidden">
+      <nav className="no-print t-surface fixed bottom-0 left-0 right-0 z-30 border-t px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-2xl backdrop-blur-md md:hidden">
         <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
           {[
             { id: 'tabellone' as AppTab, label: 'Tabellone', icon: LayoutGrid },
@@ -542,11 +527,7 @@ export default function App() {
               type="button"
               onClick={() => setTab(id)}
               className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-extrabold transition ${
-                tab === id
-                  ? isNatale
-                    ? 'bg-crimson-800 text-amber-100 shadow-sm'
-                    : 'bg-blue-800 text-white shadow-sm'
-                  : 'text-stone-500 hover:bg-stone-100'
+                tab === id ? 't-primary shadow-sm' : 't-muted hover:bg-black/5'
               }`}
             >
               <Icon className="h-5 w-5" />
@@ -570,37 +551,37 @@ export default function App() {
       {/* Celebration Modal */}
       {celebration && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
           onClick={() => setCelebration(null)}
         >
           <div
-            className="relative w-full max-w-sm animate-pop-in rounded-3xl border-4 border-amber-400 bg-gradient-to-b from-cream to-amber-50 p-6 text-center shadow-2xl"
+            className="t-soft relative w-full max-w-sm animate-pop-in rounded-3xl border-4 border-[var(--accent)] p-6 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setCelebration(null)}
-              className="absolute right-3 top-3 rounded-full p-1.5 text-stone-400 hover:bg-stone-200/70 hover:text-stone-700"
+              className="t-muted absolute right-3 top-3 rounded-full p-1.5 hover:bg-black/5"
               aria-label="Chiudi"
             >
               <X className="h-5 w-5" />
             </button>
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-amber-400 text-crimson-900 shadow-lg">
+            <div className="t-accent-soft mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 shadow-lg">
               <Trophy className="h-9 w-9" />
             </div>
-            <div className="text-xs font-extrabold uppercase tracking-widest text-pine-700">
+            <div className="text-xs font-extrabold uppercase tracking-widest text-[var(--secondary)]">
               Complimenti!
             </div>
-            <h2 className="font-display mt-1 text-4xl font-extrabold text-crimson-900">
+            <h2 className="t-primary-text font-display mt-1 text-4xl font-extrabold">
               {PRIZE_LABELS[celebration.prize]}
             </h2>
             {celebration.source && (
-              <p className="mt-1 text-sm font-bold text-stone-600">{celebration.source}</p>
+              <p className="t-muted mt-1 text-sm font-bold">{celebration.source}</p>
             )}
             <button
               type="button"
               onClick={() => setCelebration(null)}
-              className="mt-5 w-full rounded-2xl bg-crimson-800 py-3 text-sm font-black text-amber-50 shadow-md transition hover:bg-crimson-900"
+              className="t-primary mt-5 w-full rounded-2xl py-3 text-sm font-black shadow-md transition"
             >
               Continua a giocare 🎉
             </button>

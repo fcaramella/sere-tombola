@@ -2,11 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
+:root,
+[data-theme='classica'] {
+  --bg: #f4f7fb;
+  --bg-glow-1: rgba(27, 67, 117, 0.08);
+  --bg-glow-2: rgba(217, 155, 22, 0.07);
+  --bg-glow-3: rgba(30, 107, 82, 0.05);
+  --surface: #ffffff;
+  --surface-soft: #eef3f9;
+  --border: #d4dfec;
+  --border-strong: #b7c9df;
+  --ink: #162332;
+  --ink-muted: #56687d;
+  --primary: #1b4375;
+  --primary-hover: #14335b;
+  --primary-dark: #0f2746;
+  --primary-soft: #e6eff9;
+  --primary-text: #ffffff;
+  --accent: #d99b16;
+  --accent-soft: #fdf3d7;
+  --accent-ink: #6e4c06;
+  --secondary: #1e6b52;
+  --secondary-hover: #16523e;
+  --ball-1: #fffef9;
+  --ball-2: #e7f0fa;
+  --ball-3: #b7cde6;
+  --chip-1: #2f65a8;
+  --chip-2: #1b4375;
+  --chip-3: #102a4d;
+  --chip-shadow: rgba(16, 42, 77, 0.28);
+}
+
+[data-theme='natale'] {
+  --bg: #f8f3ea;
+  --bg-glow-1: rgba(155, 28, 61, 0.06);
+  --bg-glow-2: rgba(27, 77, 62, 0.07);
+  --bg-glow-3: rgba(200, 138, 30, 0.08);
+  --surface: #fffdf9;
+  --surface-soft: #f5ece0;
+  --border: #e7dbc7;
+  --border-strong: #d6c3a4;
+  --ink: #241c18;
+  --ink-muted: #6e5e53;
+  --primary: #7f1d3a;
+  --primary-hover: #5c1329;
+  --primary-dark: #3d0b1a;
+  --primary-soft: #f7e6eb;
+  --primary-text: #fff8eb;
+  --accent: #c88a1e;
+  --accent-soft: #faedc7;
+  --accent-ink: #6e480a;
+  --secondary: #1b4d3e;
+  --secondary-hover: #133a2e;
+  --ball-1: #fffef8;
+  --ball-2: #f9ebd0;
+  --ball-3: #e6c68f;
+  --chip-1: #c7325b;
+  --chip-2: #9b1c3d;
+  --chip-3: #6e142d;
+  --chip-shadow: rgba(92, 19, 41, 0.26);
+}
+
 @layer base {
   html,
   body {
     font-family: 'Figtree', system-ui, -apple-system, sans-serif;
-    color: #241c18;
+    background-color: var(--bg);
+    color: var(--ink);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -18,46 +80,79 @@
   }
 }
 
-.festive-bg {
-  background-color: #f8f3ea;
+.app-bg {
+  background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse at 0% 0%, rgba(155, 28, 61, 0.06) 0%, transparent 48%),
-    radial-gradient(ellipse at 100% 0%, rgba(27, 77, 62, 0.07) 0%, transparent 45%),
-    radial-gradient(ellipse at 85% 100%, rgba(200, 138, 30, 0.08) 0%, transparent 50%);
+    radial-gradient(ellipse at 0% 0%, var(--bg-glow-1) 0%, transparent 48%),
+    radial-gradient(ellipse at 100% 0%, var(--bg-glow-2) 0%, transparent 46%),
+    radial-gradient(ellipse at 85% 100%, var(--bg-glow-3) 0%, transparent 50%);
 }
 
-.classic-bg {
-  background-color: #f4f6f9;
-  background-image:
-    radial-gradient(ellipse at 0% 0%, rgba(29, 67, 120, 0.07) 0%, transparent 48%),
-    radial-gradient(ellipse at 100% 100%, rgba(180, 83, 9, 0.05) 0%, transparent 45%);
-}
-
-/* Tactile wooden/lacquered tombola ball */
+/* Tactile ceramic/wooden tombola ball */
 .tombola-ball {
-  background: radial-gradient(circle at 30% 24%, #fffef8 0%, #f9ebd0 52%, #e6c68f 100%);
+  background: radial-gradient(circle at 30% 24%, var(--ball-1) 0%, var(--ball-2) 55%, var(--ball-3) 100%);
   box-shadow:
-    inset 0 -8px 18px rgba(120, 74, 24, 0.2),
+    inset 0 -8px 18px rgba(22, 35, 50, 0.14),
     inset 0 4px 10px rgba(255, 255, 255, 0.92),
-    0 14px 28px -10px rgba(92, 19, 41, 0.28);
+    0 14px 28px -10px var(--chip-shadow);
 }
 
-/* Tactile lacquered tombola chip (Natale / Amarena) */
+/* Tactile lacquered tombola chip */
 .tombola-chip {
-  background: radial-gradient(circle at 32% 26%, #c7325b 0%, #9b1c3d 55%, #6e142d 100%);
+  background: radial-gradient(circle at 32% 26%, var(--chip-1) 0%, var(--chip-2) 58%, var(--chip-3) 100%);
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 240, 210, 0.35),
-    inset 0 -2px 4px rgba(50, 8, 22, 0.45),
-    0 2px 5px rgba(92, 19, 41, 0.24);
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.34),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+    0 2px 5px var(--chip-shadow);
 }
 
-/* Tactile lacquered tombola chip (Classica / Majolica) */
-.tombola-chip-classic {
-  background: radial-gradient(circle at 32% 26%, #3164a8 0%, #1d4378 58%, #132c52 100%);
-  box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.32),
-    inset 0 -2px 4px rgba(12, 28, 56, 0.45),
-    0 2px 5px rgba(19, 44, 82, 0.24);
+/* Semantic theme helpers */
+.t-surface {
+  background-color: var(--surface);
+  border-color: var(--border);
+}
+.t-soft {
+  background-color: var(--surface-soft);
+  border-color: var(--border);
+}
+.t-primary {
+  background-color: var(--primary);
+  color: var(--primary-text);
+}
+.t-primary:hover {
+  background-color: var(--primary-hover);
+}
+.t-primary-text {
+  color: var(--primary);
+}
+.t-primary-soft {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--border-strong);
+}
+.t-ink {
+  color: var(--ink);
+}
+.t-muted {
+  color: var(--ink-muted);
+}
+.t-border {
+  border-color: var(--border);
+}
+.t-border-strong {
+  border-color: var(--border-strong);
+}
+.t-accent-soft {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.t-secondary {
+  background-color: var(--secondary);
+  color: #ffffff;
+}
+.t-secondary:hover {
+  background-color: var(--secondary-hover);
 }
 
 /* Clean scrollbars */
@@ -69,7 +164,7 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(110, 94, 83, 0.25);
+  background: rgba(86, 104, 125, 0.25);
   border-radius: 9999px;
 }
 

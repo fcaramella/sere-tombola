@@ -70,12 +70,6 @@ export function TabelloneView({
     ? drawn.filter((n) => !manualSet.has(n)).length
     : 0;
 
-  const isNatale = settings.theme === 'natale';
-  const chipClass = isNatale ? 'tombola-chip' : 'tombola-chip-classic';
-  const accentBtn = isNatale
-    ? 'from-crimson-700 via-crimson-800 to-crimson-900 hover:from-red-600 hover:to-crimson-800 shadow-crimson-900/30 border-amber-300/60'
-    : 'from-blue-700 via-blue-800 to-blue-900 hover:from-blue-600 hover:to-blue-800 shadow-blue-900/30 border-amber-300/60';
-
   const handleCellClick = (n: number) => {
     if (settings.manualMarking) {
       if (settings.soundEnabled) playChipTap();
@@ -113,12 +107,12 @@ export function TabelloneView({
             : 'text-sm sm:text-base lg:text-lg xl:text-xl'
         } ${
           marked
-            ? `${chipClass} scale-[1.03] text-amber-50 ${
-                isCurrent ? 'ring-[3px] ring-amber-400 ring-offset-2 ring-offset-white' : ''
+            ? `tombola-chip scale-[1.03] text-white ${
+                isCurrent ? 'ring-[3px] ring-[var(--accent)] ring-offset-2 ring-offset-white' : ''
               }`
             : waitingManual
-            ? 'animate-pulse border-2 border-amber-400 bg-amber-100 text-crimson-900 hover:scale-105'
-            : 'border border-stone-200/80 bg-white/90 text-stone-700 hover:border-amber-300 hover:bg-amber-50'
+            ? 't-accent-soft animate-pulse border-2 hover:scale-105'
+            : 't-border t-ink border bg-white hover:bg-[var(--primary-soft)]'
         } ${settings.manualMarking ? 'cursor-pointer active:scale-95' : ''}`}
       >
         <span className={isCurrent && marked ? 'animate-pop-in' : ''}>{n}</span>
@@ -127,13 +121,16 @@ export function TabelloneView({
   };
 
   return (
-    <div className={`grid gap-4 lg:gap-5 ${isFullscreen ? 'lg:grid-cols-[360px_1fr]' : 'lg:grid-cols-[340px_1fr] xl:grid-cols-[370px_1fr]'}`}>
+    <div
+      className={`grid gap-4 lg:gap-5 ${
+        isFullscreen ? 'lg:grid-cols-[360px_1fr]' : 'lg:grid-cols-[340px_1fr] xl:grid-cols-[370px_1fr]'
+      }`}
+    >
       {/* LEFT / TOP: Extraction wheel & controls */}
       <aside className="flex flex-col gap-3.5">
-        <div className="relative overflow-hidden rounded-3xl border border-amber-200/90 bg-white/90 p-4 shadow-xl shadow-stone-900/5 backdrop-blur sm:p-5">
-          {/* Decorative corner ribbon */}
+        <div className="t-surface relative overflow-hidden rounded-3xl border p-4 shadow-xl shadow-slate-900/5 sm:p-5">
           <div className="mb-3 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900">
+            <span className="t-primary-soft inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold">
               <Sparkles className="h-3.5 w-3.5" />
               {drawn.length} / 90 estratti
             </span>
@@ -141,7 +138,7 @@ export function TabelloneView({
               <button
                 type="button"
                 onClick={onToggleFullscreen}
-                className="rounded-xl p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
+                className="t-muted rounded-xl p-2 transition hover:bg-black/5 hover:text-[var(--ink)]"
                 title={isFullscreen ? 'Esci da schermo intero' : 'Schermo intero LIM / TV'}
                 aria-label={isFullscreen ? 'Esci da schermo intero' : 'Schermo intero'}
               >
@@ -151,7 +148,7 @@ export function TabelloneView({
                 type="button"
                 onClick={onUndo}
                 disabled={drawn.length === 0 || isSpinning}
-                className="rounded-xl p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-35"
+                className="t-muted rounded-xl p-2 transition hover:bg-black/5 hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-35"
                 title="Annulla ultima estrazione"
                 aria-label="Annulla ultima estrazione"
               >
@@ -161,7 +158,7 @@ export function TabelloneView({
                 type="button"
                 onClick={() => setConfirmReset(true)}
                 disabled={drawn.length === 0 && manualMarked.length === 0}
-                className="rounded-xl p-2 text-stone-500 transition hover:bg-red-50 hover:text-crimson-800 disabled:cursor-not-allowed disabled:opacity-35"
+                className="t-muted rounded-xl p-2 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-35"
                 title="Nuova partita"
                 aria-label="Nuova partita"
               >
@@ -173,22 +170,17 @@ export function TabelloneView({
           {/* Current drawn number display */}
           <div className="flex flex-col items-center py-2 text-center">
             <div className="relative flex items-center justify-center">
-              {/* Outer decorative ring spins during extraction */}
               <div
-                className={`absolute h-36 w-36 rounded-full border-[5px] border-dashed sm:h-40 sm:w-40 ${
-                  isNatale ? 'border-amber-400/70' : 'border-blue-300'
-                } ${isSpinning ? 'animate-wheel-spin' : ''}`}
+                className={`h-36 w-36 rounded-full border-[5px] border-dashed border-[var(--accent)]/60 sm:h-40 sm:w-40 ${
+                  isSpinning ? 'animate-wheel-spin' : ''
+                }`}
               />
               <div
-                className={`tombola-ball relative flex h-28 w-28 items-center justify-center rounded-full border-4 border-amber-300 sm:h-32 sm:w-32 ${
+                className={`tombola-ball absolute flex h-28 w-28 items-center justify-center rounded-full border-4 border-[var(--accent)]/80 sm:h-32 sm:w-32 ${
                   !isSpinning && lastDrawn ? 'animate-pop-in' : ''
                 }`}
               >
-                <span
-                  className={`font-display text-5xl font-extrabold tracking-tight sm:text-6xl ${
-                    isNatale ? 'text-crimson-900' : 'text-blue-900'
-                  }`}
-                >
+                <span className="t-primary-text font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
                   {shownNum ?? '–'}
                 </span>
               </div>
@@ -198,23 +190,23 @@ export function TabelloneView({
             <div className="mt-4 min-h-[3.2rem]">
               {shownNum && settings.showSmorfia && !isSpinning ? (
                 <div className="animate-pop-in">
-                  <div className="font-display text-lg font-bold text-stone-900 sm:text-xl">
+                  <div className="t-ink font-display text-lg font-bold sm:text-xl">
                     {getSmorfiaLabel(shownNum, settings.kidsMode)}
                   </div>
                   {getSmorfiaNap(shownNum, settings.kidsMode) &&
                     getSmorfiaNap(shownNum, settings.kidsMode) !==
                       getSmorfiaLabel(shownNum, settings.kidsMode) && (
-                      <div className="text-xs italic text-stone-500">
+                      <div className="t-muted text-xs italic">
                         {getSmorfiaNap(shownNum, settings.kidsMode)}
                       </div>
                     )}
                 </div>
               ) : !shownNum ? (
-                <div className="text-sm font-semibold text-stone-500">
+                <div className="t-muted text-sm font-semibold">
                   Premi il pulsante per estrarre il primo numero!
                 </div>
               ) : (
-                <div className="text-sm font-bold text-amber-700">Estrazione in corso...</div>
+                <div className="t-primary-text text-sm font-bold">Estrazione in corso...</div>
               )}
             </div>
 
@@ -231,7 +223,7 @@ export function TabelloneView({
                     smorfiaLabel: settings.showSmorfia && label ? label : undefined,
                   });
                 }}
-                className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-bold text-stone-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-crimson-900"
+                className="t-soft t-muted mb-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition hover:brightness-95"
               >
                 <Volume2 className="h-3.5 w-3.5" />
                 Ripeti ad alta voce
@@ -243,24 +235,28 @@ export function TabelloneView({
               type="button"
               onClick={onDraw}
               disabled={remaining === 0 || isSpinning}
-              className={`mt-1 flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 bg-gradient-to-b px-6 py-4 text-lg font-black tracking-wide text-amber-50 shadow-lg transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${accentBtn}`}
+              className="t-primary mt-1 flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-[var(--accent)]/60 px-6 py-4 text-lg font-black tracking-wide shadow-lg transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Dices className={`h-6 w-6 ${isSpinning ? 'animate-spin' : ''}`} />
               {remaining === 0 ? 'Tutti estratti!' : isSpinning ? 'Estraggo...' : 'Estrai numero'}
             </button>
 
-            <div className="mt-2.5 hidden text-[11px] font-semibold text-stone-400 lg:block">
-              Suggerimento: premi <kbd className="rounded border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[10px] font-bold text-stone-600">Spazio</kbd> per estrarre
+            <div className="t-muted mt-2.5 hidden text-[11px] font-semibold lg:block">
+              Suggerimento: premi{' '}
+              <kbd className="t-soft t-ink rounded border px-1.5 py-0.5 text-[10px] font-bold">
+                Spazio
+              </kbd>{' '}
+              per estrarre
             </div>
-            <div className="mt-1.5 text-xs font-semibold text-stone-500">
+            <div className="t-muted mt-1.5 text-xs font-semibold">
               {remaining > 0 ? `Rimangono ${remaining} numeri nel panariello` : 'Partita completata 🎉'}
             </div>
           </div>
 
           {/* Manual mode helper */}
           {settings.manualMarking && (
-            <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 text-center">
-              <div className="text-xs font-bold text-amber-900">
+            <div className="t-accent-soft mt-3 rounded-2xl border p-3 text-center">
+              <div className="text-xs font-bold">
                 Modalità pallini manuali attiva
                 {unmarkedDrawnCount > 0 ? ` · ${unmarkedDrawnCount} da segnare` : ''}
               </div>
@@ -268,7 +264,7 @@ export function TabelloneView({
                 <button
                   type="button"
                   onClick={onSyncManualMarks}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-amber-600"
+                  className="t-primary mt-2 inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold shadow-sm transition"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
                   Segna tutti gli estratti
@@ -279,17 +275,17 @@ export function TabelloneView({
         </div>
 
         {/* Last drawn strip */}
-        <div className="rounded-3xl border border-amber-200/80 bg-white/85 p-3.5 shadow-sm">
+        <div className="t-surface rounded-3xl border p-3.5 shadow-sm">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
+            <span className="t-muted text-xs font-extrabold uppercase tracking-wider">
               Ultimi estratti
             </span>
             {drawn.length > 0 && (
-              <span className="text-[11px] font-bold text-stone-400">dal più recente</span>
+              <span className="t-muted text-[11px] font-bold opacity-75">dal più recente</span>
             )}
           </div>
           {recentHistory.length === 0 ? (
-            <p className="text-xs text-stone-400">
+            <p className="t-muted text-xs opacity-75">
               {lastDrawn ? 'Solo 1 numero estratto finora.' : 'Nessun numero ancora estratto.'}
             </p>
           ) : (
@@ -297,7 +293,7 @@ export function TabelloneView({
               {recentHistory.map((n) => (
                 <span
                   key={n}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-amber-300 bg-amber-50 text-sm font-extrabold text-crimson-900 shadow-sm"
+                  className="t-primary-soft flex h-9 w-9 items-center justify-center rounded-full border text-sm font-extrabold shadow-sm"
                 >
                   {n}
                 </span>
@@ -307,9 +303,9 @@ export function TabelloneView({
         </div>
 
         {/* Prizes tracker */}
-        <div className="rounded-3xl border border-amber-200/80 bg-white/85 p-3.5 shadow-sm">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-500">
-            <Trophy className="h-3.5 w-3.5 text-amber-600" />
+        <div className="t-surface rounded-3xl border p-3.5 shadow-sm">
+          <div className="t-muted mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">
+            <Trophy className="h-3.5 w-3.5 text-[var(--accent)]" />
             Premi e festeggiamenti
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -322,8 +318,8 @@ export function TabelloneView({
                   onClick={() => onClaimPrize(prize)}
                   className={`rounded-xl border px-3 py-1.5 text-xs font-extrabold transition active:scale-95 ${
                     claimed
-                      ? 'border-pine-600 bg-pine-700 text-amber-50 shadow-sm'
-                      : 'border-amber-200 bg-amber-50/70 text-stone-700 hover:border-amber-400 hover:bg-amber-100'
+                      ? 't-secondary border-transparent shadow-sm'
+                      : 't-soft t-ink hover:brightness-95'
                   }`}
                 >
                   {claimed ? '✓ ' : ''}
@@ -336,14 +332,14 @@ export function TabelloneView({
       </aside>
 
       {/* RIGHT / MAIN: Full 1–90 Tabellone */}
-      <section className="rounded-3xl border border-amber-200/90 bg-white/90 p-3 shadow-xl shadow-stone-900/5 backdrop-blur sm:p-4 md:p-5">
+      <section className="t-surface rounded-3xl border p-3 shadow-xl shadow-slate-900/5 sm:p-4 md:p-5">
         <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-lg font-bold text-crimson-900 sm:text-xl">
+            <h2 className="t-primary-text font-display text-lg font-bold sm:text-xl">
               Tabellone 1 – 90
             </h2>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500">
-              <span className={`inline-block h-3 w-3 rounded-full ${chipClass}`} />
+            <span className="t-muted inline-flex items-center gap-1 text-[11px] font-semibold">
+              <span className="tombola-chip inline-block h-3 w-3 rounded-full" />
               Estratto
             </span>
           </div>
@@ -357,7 +353,7 @@ export function TabelloneView({
                   boardLayout: settings.boardLayout === 'cartelloni' ? 'grid' : 'cartelloni',
                 })
               }
-              className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-extrabold text-stone-700 transition hover:border-amber-300 hover:bg-amber-50"
+              className="t-soft t-ink inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition hover:brightness-95"
               title="Cambia vista tabellone"
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -368,9 +364,7 @@ export function TabelloneView({
               type="button"
               onClick={() => onUpdateSettings({ manualMarking: !settings.manualMarking })}
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
-                settings.manualMarking
-                  ? 'border-amber-400 bg-amber-100 text-amber-950'
-                  : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-amber-50'
+                settings.manualMarking ? 't-accent-soft' : 't-soft t-muted hover:brightness-95'
               }`}
               title="Segna i pallini manualmente"
             >
@@ -382,9 +376,7 @@ export function TabelloneView({
               type="button"
               onClick={() => onUpdateSettings({ showSmorfia: !settings.showSmorfia })}
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
-                settings.showSmorfia
-                  ? 'border-amber-400 bg-amber-100 text-amber-950'
-                  : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-amber-50'
+                settings.showSmorfia ? 't-primary-soft' : 't-soft t-muted hover:brightness-95'
               }`}
               title="Mostra o nascondi Smorfia"
             >
@@ -397,8 +389,8 @@ export function TabelloneView({
               onClick={() => onUpdateSettings({ voiceEnabled: !settings.voiceEnabled })}
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
                 settings.voiceEnabled
-                  ? 'border-pine-600 bg-pine-700 text-white'
-                  : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-amber-50'
+                  ? 't-secondary border-transparent'
+                  : 't-soft t-muted hover:brightness-95'
               }`}
               title="Attiva o disattiva voce italiana"
             >
@@ -413,11 +405,7 @@ export function TabelloneView({
             {blocks.map((block, bIdx) => (
               <div
                 key={bIdx}
-                className={`rounded-2xl border p-1.5 sm:p-2.5 ${
-                  isNatale
-                    ? 'border-amber-200/90 bg-gradient-to-br from-cream to-amber-50/40'
-                    : 'border-slate-200 bg-slate-50/60'
-                }`}
+                className="t-soft rounded-2xl border p-1.5 sm:p-2.5"
               >
                 <div className="grid grid-cols-5 gap-1 sm:gap-2">
                   {block.flat().map((n) => renderCell(n))}
@@ -435,25 +423,25 @@ export function TabelloneView({
       {/* Reset confirmation modal */}
       {confirmReset && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
           onClick={() => setConfirmReset(false)}
         >
           <div
-            className="w-full max-w-sm rounded-3xl border border-amber-200 bg-cream p-5 text-center shadow-2xl"
+            className="t-soft w-full max-w-sm rounded-3xl border p-5 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-crimson-800">
+            <div className="t-primary-soft mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full">
               <RotateCcw className="h-6 w-6" />
             </div>
-            <h3 className="font-display text-xl font-bold text-stone-900">Iniziare una nuova partita?</h3>
-            <p className="mt-1.5 text-sm text-stone-600">
+            <h3 className="t-ink font-display text-xl font-bold">Iniziare una nuova partita?</h3>
+            <p className="t-muted mt-1.5 text-sm">
               Tutti i {drawn.length} numeri estratti e i premi segnati sul tabellone verranno azzerati.
             </p>
             <div className="mt-5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-bold text-stone-700 hover:bg-stone-50"
+                className="t-surface t-ink rounded-xl border px-4 py-2.5 text-sm font-bold hover:brightness-95"
               >
                 Annulla
               </button>
@@ -463,7 +451,7 @@ export function TabelloneView({
                   setConfirmReset(false);
                   onReset();
                 }}
-                className="rounded-xl bg-crimson-800 px-4 py-2.5 text-sm font-bold text-white shadow hover:bg-crimson-900"
+                className="t-primary rounded-xl px-4 py-2.5 text-sm font-bold shadow"
               >
                 Azzera e riparti
               </button>

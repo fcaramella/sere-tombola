@@ -67,27 +67,25 @@ export function PrintView({ drawn }: PrintViewProps) {
   return (
     <div className="space-y-4">
       {/* Controls (hidden when printing) */}
-      <div className="no-print rounded-3xl border border-amber-200/80 bg-surface p-4 shadow-lg shadow-stone-900/5 sm:p-5">
+      <div className="no-print t-surface rounded-3xl border p-4 shadow-lg shadow-slate-900/5 sm:p-5">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="font-display text-xl font-bold text-crimson-900">
+              <h2 className="t-primary-text font-display text-xl font-bold">
                 Stampa A4 — Cartelle e Tabellone
               </h2>
-              <p className="text-xs text-ink-muted">
+              <p className="t-muted text-xs">
                 Scegli <strong>Grandi</strong> o <strong>Giganti</strong> per numeri grandi ad alto contrasto, facili da leggere anche per i nonni.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border border-stone-200 bg-cream p-1">
+              <div className="t-soft inline-flex rounded-xl border p-1">
                 <button
                   type="button"
                   onClick={() => setMode('cartelle')}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                    mode === 'cartelle'
-                      ? 'bg-crimson-800 text-amber-50 shadow-sm'
-                      : 'text-ink-muted hover:text-ink'
+                    mode === 'cartelle' ? 't-primary shadow-sm' : 't-muted hover:text-[var(--ink)]'
                   }`}
                 >
                   <FileText className="h-3.5 w-3.5" />
@@ -97,9 +95,7 @@ export function PrintView({ drawn }: PrintViewProps) {
                   type="button"
                   onClick={() => setMode('tabellone')}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                    mode === 'tabellone'
-                      ? 'bg-crimson-800 text-amber-50 shadow-sm'
-                      : 'text-ink-muted hover:text-ink'
+                    mode === 'tabellone' ? 't-primary shadow-sm' : 't-muted hover:text-[var(--ink)]'
                   }`}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
@@ -110,7 +106,7 @@ export function PrintView({ drawn }: PrintViewProps) {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-crimson-800 px-4 py-2 text-xs font-extrabold text-amber-50 shadow-md transition hover:bg-crimson-900"
+                className="t-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold shadow-md transition"
               >
                 <Printer className="h-4 w-4" />
                 Stampa / PDF
@@ -119,11 +115,11 @@ export function PrintView({ drawn }: PrintViewProps) {
           </div>
 
           {/* Second row: Size & options */}
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-stone-200/70 pt-3">
+          <div className="t-border flex flex-wrap items-center gap-2.5 border-t pt-3">
             {mode === 'cartelle' ? (
               <>
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-muted">
-                  <Eye className="h-3.5 w-3.5 text-crimson-800" />
+                <div className="t-muted inline-flex items-center gap-1.5 text-xs font-bold">
+                  <Eye className="t-primary-text h-3.5 w-3.5" />
                   Grandezza numeri:
                 </div>
                 <div className="inline-flex flex-wrap gap-1.5">
@@ -134,14 +130,14 @@ export function PrintView({ drawn }: PrintViewProps) {
                       onClick={() => setPrintSize(sz)}
                       className={`rounded-xl border px-3 py-1.5 text-left transition ${
                         printSize === sz
-                          ? 'border-crimson-800 bg-crimson-800 text-amber-50 shadow-sm'
-                          : 'border-stone-200 bg-cream text-ink hover:border-amber-300'
+                          ? 't-primary border-transparent shadow-sm'
+                          : 't-soft t-ink hover:brightness-95'
                       }`}
                     >
                       <span className="text-xs font-extrabold">{sizeMeta[sz].label}</span>
                       <span
                         className={`ml-1.5 text-[10px] font-medium ${
-                          printSize === sz ? 'text-amber-100' : 'text-ink-muted'
+                          printSize === sz ? 'opacity-85' : 't-muted'
                         }`}
                       >
                         {sizeMeta[sz].sub}
@@ -153,7 +149,7 @@ export function PrintView({ drawn }: PrintViewProps) {
                 <select
                   value={printCount}
                   onChange={(e) => handleCountChange(Number(e.target.value))}
-                  className="rounded-xl border border-stone-200 bg-cream px-3 py-1.5 text-xs font-bold text-ink"
+                  className="t-soft t-ink rounded-xl border px-3 py-1.5 text-xs font-bold"
                 >
                   <option value={2}>2 cartelle</option>
                   <option value={3}>3 cartelle</option>
@@ -166,7 +162,7 @@ export function PrintView({ drawn }: PrintViewProps) {
                 <button
                   type="button"
                   onClick={handleRegenerate}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-crimson-900 hover:bg-amber-100"
+                  className="t-primary-soft inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold hover:brightness-95"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Rigenera
@@ -179,32 +175,32 @@ export function PrintView({ drawn }: PrintViewProps) {
                   onClick={() => setLargeBoard((v) => !v)}
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                     largeBoard
-                      ? 'border-crimson-800 bg-crimson-800 text-amber-50'
-                      : 'border-stone-200 bg-cream text-ink hover:border-amber-300'
+                      ? 't-primary border-transparent'
+                      : 't-soft t-ink hover:brightness-95'
                   }`}
                 >
                   <Eye className="h-3.5 w-3.5" />
                   {largeBoard ? 'Formato Grande (2 fogli A4)' : 'Formato Normale (1 foglio A4)'}
                 </button>
 
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-cream px-3 py-1.5 text-xs font-bold text-ink">
+                <label className="t-soft t-ink inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold">
                   <input
                     type="checkbox"
                     checked={includeDrawn}
                     onChange={(e) => setIncludeDrawn(e.target.checked)}
-                    className="rounded border-stone-300 text-crimson-800 focus:ring-crimson-700"
+                    className="rounded border-slate-300"
                   />
                   Segna estratti ({drawn.length})
                 </label>
               </>
             )}
 
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-cream px-3 py-1.5 text-xs font-bold text-ink">
+            <label className="t-soft t-ink inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold">
               <input
                 type="checkbox"
                 checked={bw}
                 onChange={(e) => setBw(e.target.checked)}
-                className="rounded border-stone-300 text-crimson-800 focus:ring-crimson-700"
+                className="rounded border-slate-300"
               />
               Bianco e nero
             </label>
@@ -213,14 +209,14 @@ export function PrintView({ drawn }: PrintViewProps) {
       </div>
 
       {/* Printable Preview Sheet */}
-      <div className="rounded-3xl border border-stone-200 bg-white p-4 shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none sm:p-6">
+      <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none sm:p-6">
         {mode === 'tabellone' ? (
           <div>
             <div className="mb-4 text-center">
-              <h1 className="font-display text-2xl font-extrabold text-stone-900">
+              <h1 className="font-display text-2xl font-extrabold text-slate-900">
                 La Tombola di Serena — Tabellone di verifica
               </h1>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-slate-500">
                 {largeBoard
                   ? 'Edizione numeri grandi (2 fogli A4 da affiancare)'
                   : includeDrawn && drawn.length > 0
@@ -240,7 +236,7 @@ export function PrintView({ drawn }: PrintViewProps) {
                   key={bIdx}
                   className={`print-break-avoid rounded-2xl border-2 p-3 ${
                     largeBoard && bIdx === 2 ? 'print-page-break' : ''
-                  } ${bw ? 'border-black' : 'border-crimson-800/75'}`}
+                  } ${bw ? 'border-black' : 'border-[var(--primary)]/75'}`}
                 >
                   <div className={`grid grid-cols-5 ${largeBoard ? 'gap-2.5' : 'gap-1.5'}`}>
                     {block.flat().map((n) => {
@@ -254,10 +250,10 @@ export function PrintView({ drawn }: PrintViewProps) {
                             marked
                               ? bw
                                 ? 'border-black bg-black text-white'
-                                : 'border-crimson-900 bg-crimson-800 text-white'
+                                : 't-primary border-[var(--primary-dark)]'
                               : bw
                               ? 'border-black text-black'
-                              : 'border-amber-300 bg-cream text-stone-900'
+                              : 't-soft t-ink t-border'
                           }`}
                         >
                           {n}
@@ -274,7 +270,7 @@ export function PrintView({ drawn }: PrintViewProps) {
             <div className="mb-2 text-center print:mb-2">
               <h1
                 className={`font-display text-xl font-extrabold ${
-                  bw ? 'text-black' : 'text-crimson-900'
+                  bw ? 'text-black' : 't-primary-text'
                 }`}
               >
                 La Tombola di Serena — Cartelle ({sizeMeta[printSize].label})
@@ -297,20 +293,20 @@ export function PrintView({ drawn }: PrintViewProps) {
                       ? 'print-page-break'
                       : ''
                   } ${
-                    bw ? 'border-black bg-white' : 'border-crimson-800 bg-cream/60'
+                    bw ? 'border-black bg-white' : 't-soft border-[var(--primary)]'
                   }`}
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <span
                       className={`font-black uppercase tracking-wider ${
                         printSize === 'giganti' ? 'text-base' : 'text-xs'
-                      } ${bw ? 'text-black' : 'text-crimson-900'}`}
+                      } ${bw ? 'text-black' : 't-primary-text'}`}
                     >
                       {cartella.label}
                     </span>
                     <span
                       className={`font-semibold ${
-                        printSize === 'giganti' ? 'text-xs text-stone-700' : 'text-[10px] text-stone-500'
+                        printSize === 'giganti' ? 'text-xs text-slate-700' : 'text-[10px] text-slate-500'
                       }`}
                     >
                       Tombola 1–90
@@ -318,7 +314,11 @@ export function PrintView({ drawn }: PrintViewProps) {
                   </div>
                   <div
                     className={`grid grid-cols-9 ${
-                      printSize === 'giganti' ? 'gap-1.5' : printSize === 'grandi' ? 'gap-1' : 'gap-0.5 sm:gap-1'
+                      printSize === 'giganti'
+                        ? 'gap-1.5'
+                        : printSize === 'grandi'
+                        ? 'gap-1'
+                        : 'gap-0.5 sm:gap-1'
                     }`}
                   >
                     {cartella.grid.map((row, rIdx) =>
@@ -328,13 +328,13 @@ export function PrintView({ drawn }: PrintViewProps) {
                           className={`flex items-center justify-center font-black ${cellBoxClass} ${cellTextClass} ${
                             cell === null
                               ? bw
-                                ? 'border-stone-300 bg-stone-100'
-                                : 'border-amber-200/70 bg-amber-50/70'
+                                ? 'border-slate-300 bg-slate-100'
+                                : 't-border bg-[var(--primary-soft)]/50'
                               : bw
                               ? 'border-black bg-white text-black'
                               : printSize === 'giganti'
-                              ? 'border-crimson-900 bg-white text-black'
-                              : 'border-crimson-800/50 bg-white text-stone-950'
+                              ? 'border-[var(--primary)] bg-white text-black'
+                              : 'border-[var(--border-strong)] bg-white text-slate-950'
                           }`}
                         >
                           {cell ?? ''}

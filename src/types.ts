@@ -18,7 +18,7 @@ export interface GameSettings {
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
-  theme: 'natale',
+  theme: 'classica',
   soundEnabled: true,
   voiceEnabled: true,
   voicePack: 'isabella',

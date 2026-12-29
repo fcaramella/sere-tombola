@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
     <radialGradient id="g" cx="35%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#ef4444" />
-      <stop offset="65%" stop-color="#991b1b" />
-      <stop offset="100%" stop-color="#7f1d1d" />
+      <stop offset="0%" stop-color="#2f65a8" />
+      <stop offset="65%" stop-color="#1b4375" />
+      <stop offset="100%" stop-color="#102a4d" />
     </radialGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="#fdf8f3" />
-  <circle cx="64" cy="68" r="46" fill="url(#g)" stroke="#fbbf24" stroke-width="6" />
-  <rect x="52" y="10" width="24" height="14" rx="5" fill="#fbbf24" />
-  <circle cx="64" cy="68" r="30" fill="#fdf8f3" />
-  <text x="64" y="81" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="38" fill="#991b1b">90</text>
+  <rect width="128" height="128" rx="28" fill="#f4f7fb" />
+  <circle cx="64" cy="64" r="48" fill="url(#g)" stroke="#e6b445" stroke-width="6" />
+  <circle cx="64" cy="64" r="32" fill="#ffffff" />
+  <text x="64" y="77" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="38" fill="#1b4375">90</text>
 </svg>
