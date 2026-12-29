@@ -15,6 +15,7 @@ import { TabelloneView } from './components/TabelloneView';
 import { CartelleView } from './components/CartelleView';
 import { PrintView } from './components/PrintView';
 import { SettingsModal } from './components/SettingsModal';
+import { InstallModal } from './components/InstallModal';
 import { getSmorfiaLabel } from './data/smorfia';
 import {
   generateCartelleSet,
@@ -96,6 +97,8 @@ export default function App() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [displayNum, setDisplayNum] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [celebration, setCelebration] = useState<{ prize: PrizeType; source?: string } | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -119,13 +122,25 @@ export default function App() {
     }
   }, [drawn, manualMarked, claimedPrizes, cartelle, cartellaMarks, settings]);
 
-  // Listen for PWA install prompt
+  // Detect standalone PWA mode & listen for install prompt
   useEffect(() => {
+    const checkStandalone = () => {
+      const standalone =
+        window.matchMedia?.('(display-mode: standalone)').matches ||
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      setIsStandalone(Boolean(standalone));
+    };
+    checkStandalone();
+
     const handler = (e: Event) => {
       e.preventDefault();
       setInstallPrompt(e as BeforeInstallPromptEvent);
     };
     window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('appinstalled', () => {
+      setIsStandalone(true);
+      setInstallPrompt(null);
+    });
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
@@ -350,10 +365,16 @@ export default function App() {
   }, [cartelle, drawn]);
 
   const handleInstall = async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const res = await installPrompt.userChoice;
-    if (res.outcome === 'accepted') setInstallPrompt(null);
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const res = await installPrompt.userChoice;
+      if (res.outcome === 'accepted') {
+        setInstallPrompt(null);
+        setIsStandalone(true);
+      }
+      return;
+    }
+    setInstallModalOpen(true);
   };
 
   const updateSettings = (patch: Partial<GameSettings>) =>
@@ -430,11 +451,13 @@ export default function App() {
 
           {/* Right Quick Actions */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            {installPrompt && (
+            {!isStandalone && (
               <button
                 type="button"
                 onClick={handleInstall}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-crimson-800 px-2.5 text-xs font-bold text-amber-50 shadow-sm transition hover:bg-crimson-900 sm:px-3"
+                className="inline-flex h-9 items-center gap-1 rounded-xl bg-crimson-800 px-2.5 text-xs font-bold text-amber-50 shadow-sm transition hover:bg-crimson-900 sm:gap-1.5 sm:px-3"
+                aria-label="Installa app"
+                title="Installa sul dispositivo"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Installa</span>
@@ -540,6 +563,9 @@ export default function App() {
         settings={settings}
         onChange={updateSettings}
       />
+
+      {/* Install Guide Modal (iOS / Android / Desktop fallback) */}
+      <InstallModal open={installModalOpen} onClose={() => setInstallModalOpen(false)} />
 
       {/* Celebration Modal */}
       {celebration && (
