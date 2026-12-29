@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { getSmorfiaLabel, getSmorfiaNap } from '../data/smorfia';
 import { getTabelloneBlocks, PRIZE_LABELS, type PrizeType } from '../utils/cartella';
-import { playChipTap, speakItalian } from '../utils/audio';
+import { formatDrawAnnouncement, playChipTap, speakItalian } from '../utils/audio';
 import type { GameSettings } from '../types';
 
 interface TabelloneViewProps {
@@ -82,7 +82,11 @@ export function TabelloneView({
       onToggleManualMark(n);
     } else if (drawnSet.has(n) && settings.voiceEnabled) {
       const label = getSmorfiaLabel(n, settings.kidsMode);
-      speakItalian(settings.voiceReadSmorfia && label ? `${n}, ${label}` : `${n}`);
+      const phrase = formatDrawAnnouncement(
+        n,
+        settings.voiceReadSmorfia && label ? label : undefined
+      );
+      speakItalian(phrase, { voiceURI: settings.voiceURI, rate: settings.voiceRate });
     }
   };
 
@@ -219,9 +223,11 @@ export function TabelloneView({
                 type="button"
                 onClick={() => {
                   const label = getSmorfiaLabel(lastDrawn, settings.kidsMode);
-                  speakItalian(
-                    settings.showSmorfia && label ? `${lastDrawn}, ${label}` : `${lastDrawn}`
+                  const phrase = formatDrawAnnouncement(
+                    lastDrawn,
+                    settings.showSmorfia && label ? label : undefined
                   );
+                  speakItalian(phrase, { voiceURI: settings.voiceURI, rate: settings.voiceRate });
                 }}
                 className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-bold text-stone-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-crimson-900"
               >

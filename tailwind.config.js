@@ -4,47 +4,51 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Fraunces"', 'Georgia', 'serif'],
-        sans: ['"Nunito"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        sans: ['"Figtree"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       colors: {
-        cream: '#fdf8f3',
+        cream: '#F8F3EA',
+        surface: '#FFFDF9',
         crimson: {
-          700: '#b91c1c',
-          800: '#991b1b',
-          900: '#7f1d1d',
+          600: '#A62348',
+          700: '#9B1C3D',
+          800: '#7F1D3A',
+          900: '#5C1329',
+          950: '#3D0B1A',
         },
         gold: {
-          300: '#fcd34d',
-          400: '#fbbf24',
-          500: '#d97706',
-          600: '#b45309',
+          200: '#F9E4A6',
+          300: '#F5CE6B',
+          400: '#EAB308',
+          500: '#C88A1E',
+          600: '#9A6712',
         },
         pine: {
-          600: '#166534',
-          700: '#14532d',
-          800: '#0f3d21',
+          600: '#21604D',
+          700: '#1B4D3E',
+          800: '#133A2E',
+          900: '#0C261E',
+        },
+        ink: {
+          DEFAULT: '#241C18',
+          muted: '#6E5E53',
         },
       },
       keyframes: {
         'pop-in': {
-          '0%': { transform: 'scale(0.6) rotate(-8deg)', opacity: '0' },
-          '70%': { transform: 'scale(1.08) rotate(2deg)', opacity: '1' },
+          '0%': { transform: 'scale(0.68) rotate(-5deg)', opacity: '0' },
+          '70%': { transform: 'scale(1.06) rotate(1.5deg)', opacity: '1' },
           '100%': { transform: 'scale(1) rotate(0deg)', opacity: '1' },
         },
         'wheel-spin': {
           '0%': { transform: 'rotate(0deg)' },
           '100%': { transform: 'rotate(360deg)' },
         },
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-4px)' },
-        },
       },
       animation: {
-        'pop-in': 'pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
-        'wheel-spin': 'wheel-spin 0.8s linear infinite',
-        float: 'float 3s ease-in-out infinite',
+        'pop-in': 'pop-in 0.38s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'wheel-spin': 'wheel-spin 0.9s linear infinite',
       },
     },
   },

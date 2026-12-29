@@ -22,7 +22,13 @@ import {
   type Cartella,
   type PrizeType,
 } from './utils/cartella';
-import { playDrawChime, playTick, playWinFanfare, speakItalian } from './utils/audio';
+import {
+  formatDrawAnnouncement,
+  playDrawChime,
+  playTick,
+  playWinFanfare,
+  speakItalian,
+} from './utils/audio';
 import { DEFAULT_SETTINGS, type AppTab, type GameSettings } from './types';
 
 const STORAGE_KEY = 'sere-tombola-state-v1';
@@ -193,7 +199,11 @@ export default function App() {
         if (settings.soundEnabled) playDrawChime();
         if (settings.voiceEnabled) {
           const label = getSmorfiaLabel(finalNum, settings.kidsMode);
-          speakItalian(settings.voiceReadSmorfia && label ? `${finalNum}, ${label}` : `${finalNum}`);
+          const phrase = formatDrawAnnouncement(
+            finalNum,
+            settings.voiceReadSmorfia && label ? label : undefined
+          );
+          speakItalian(phrase, { voiceURI: settings.voiceURI, rate: settings.voiceRate });
         }
       }
     };
@@ -256,10 +266,15 @@ export default function App() {
       setClaimedPrizes((prev) => (prev.includes(prize) ? prev : [...prev, prize]));
       setCelebration({ prize, source });
       if (settings.soundEnabled) playWinFanfare();
-      if (settings.voiceEnabled) speakItalian(PRIZE_LABELS[prize]);
+      if (settings.voiceEnabled) {
+        speakItalian(PRIZE_LABELS[prize], {
+          voiceURI: settings.voiceURI,
+          rate: settings.voiceRate,
+        });
+      }
       fireConfetti(prize === 'tombola' || prize === 'cinquina');
     },
-    [fireConfetti, settings.soundEnabled, settings.voiceEnabled]
+    [fireConfetti, settings.soundEnabled, settings.voiceEnabled, settings.voiceURI, settings.voiceRate]
   );
 
   const handleClaimPrize = useCallback(
@@ -347,28 +362,40 @@ export default function App() {
       <header
         className={`no-print sticky top-0 z-30 border-b backdrop-blur-md ${
           isNatale
-            ? 'border-amber-200/80 bg-crimson-900/95 text-amber-50'
-            : 'border-blue-200/60 bg-blue-900/95 text-white'
+            ? 'border-amber-200/70 bg-surface/90 text-ink'
+            : 'border-slate-200 bg-white/90 text-slate-900'
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-amber-300 bg-cream font-display text-sm font-extrabold text-crimson-900 shadow-sm sm:h-10 sm:w-10 sm:text-base">
+            <div
+              className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-gold-300 font-display text-sm font-extrabold text-amber-50 shadow-sm sm:h-10 sm:w-10 sm:text-base ${
+                isNatale ? 'tombola-chip' : 'tombola-chip-classic'
+              }`}
+            >
               90
             </div>
             <div className="min-w-0">
-              <h1 className="truncate font-display text-base font-extrabold leading-tight tracking-tight sm:text-xl">
+              <h1
+                className={`truncate font-display text-base font-extrabold leading-tight tracking-tight sm:text-xl ${
+                  isNatale ? 'text-crimson-900' : 'text-blue-950'
+                }`}
+              >
                 La Tombola di Serena
               </h1>
-              <p className="hidden text-[11px] font-semibold text-amber-200/90 sm:block">
-                {isNatale ? 'Edizione Natale · Tabellone e cartelle' : 'Edizione Classica · Tabellone e cartelle'}
+              <p className="hidden text-[11px] font-medium text-ink-muted sm:block">
+                {isNatale ? 'Amarena & Oro · Tabellone, cartelle e stampa' : 'Blu Majolica · Tabellone, cartelle e stampa'}
               </p>
             </div>
           </div>
 
           {/* Primary Tabs (desktop) */}
-          <nav className="hidden items-center gap-1 rounded-2xl bg-black/20 p-1 md:flex">
+          <nav
+            className={`hidden items-center gap-1 rounded-2xl border p-1 md:flex ${
+              isNatale ? 'border-amber-200/70 bg-cream' : 'border-slate-200 bg-slate-100'
+            }`}
+          >
             {[
               { id: 'tabellone' as AppTab, label: 'Tabellone', icon: LayoutGrid },
               { id: 'cartelle' as AppTab, label: 'Cartelle', icon: Ticket },
@@ -378,10 +405,12 @@ export default function App() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-sm font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-sm font-bold transition ${
                   tab === id
-                    ? 'bg-amber-300 text-crimson-950 shadow-sm'
-                    : 'text-amber-50/90 hover:bg-white/10'
+                    ? isNatale
+                      ? 'bg-crimson-800 text-amber-50 shadow-sm'
+                      : 'bg-blue-900 text-white shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -396,33 +425,33 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleInstall}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-300 px-3 py-1.5 text-xs font-black text-crimson-950 shadow-sm transition hover:bg-amber-200"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-crimson-800 px-3 py-1.5 text-xs font-bold text-amber-50 shadow-sm transition hover:bg-crimson-900"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Installa App</span>
+                <span className="hidden sm:inline">Installa</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-              className="rounded-xl p-2 text-amber-100 transition hover:bg-white/10"
+              className="rounded-xl p-2 text-ink-muted transition hover:bg-stone-200/60 hover:text-ink"
               title={settings.soundEnabled ? 'Disattiva audio' : 'Attiva audio'}
               aria-label={settings.soundEnabled ? 'Disattiva audio' : 'Attiva audio'}
             >
               {settings.soundEnabled ? (
                 <Volume2 className="h-5 w-5" />
               ) : (
-                <VolumeX className="h-5 w-5 opacity-60" />
+                <VolumeX className="h-5 w-5 opacity-55" />
               )}
             </button>
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-extrabold text-amber-50 transition hover:bg-white/20"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-cream px-3 py-1.5 text-xs font-bold text-ink transition hover:border-amber-300 hover:bg-amber-50"
               aria-label="Apri impostazioni"
             >
-              <Settings className="h-4 w-4" />
-              <span className="hidden sm:inline">Impostazioni</span>
+              <Settings className="h-4 w-4 text-crimson-800" />
+              <span className="hidden sm:inline">Opzioni</span>
             </button>
           </div>
         </div>

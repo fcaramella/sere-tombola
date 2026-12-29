@@ -7,6 +7,8 @@ export interface GameSettings {
   soundEnabled: boolean;
   voiceEnabled: boolean;
   voiceReadSmorfia: boolean;
+  voiceURI: string; // '' = auto-select best Italian voice
+  voiceRate: number; // 0.75 – 1.2
   showSmorfia: boolean;
   kidsMode: boolean;
   boardLayout: BoardLayout;
@@ -18,6 +20,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   soundEnabled: true,
   voiceEnabled: false,
   voiceReadSmorfia: false,
+  voiceURI: '',
+  voiceRate: 0.96,
   showSmorfia: true,
   kidsMode: true,
   boardLayout: 'cartelloni',

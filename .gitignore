@@ -5,3 +5,11 @@ dist
 .env.local
 .DS_Store
 *.log
+.agent
+.agents
+.claude
+.codex
+.cursor
+.gemini
+.kiro
+.opencode

@@ -1,4 +1,6 @@
-import { X, Volume2, Mic, Sparkles, LayoutGrid, Hand, Palette, Baby } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Volume2, Mic, Sparkles, LayoutGrid, Hand, Palette, Baby, Play } from 'lucide-react';
+import { getItalianVoices, speakItalian, type VoiceOption } from '../utils/audio';
 import type { GameSettings } from '../types';
 
 interface SettingsModalProps {
@@ -25,18 +27,18 @@ function ToggleRow({
     <button
       type="button"
       onClick={onToggle}
-      className="flex w-full items-center justify-between gap-4 rounded-2xl border border-stone-200/80 bg-white/80 p-3.5 text-left transition hover:border-amber-300 hover:bg-amber-50/40"
+      className="flex w-full items-center justify-between gap-4 rounded-2xl border border-stone-200/80 bg-surface p-3.5 text-left transition hover:border-amber-300"
     >
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 rounded-xl bg-stone-100 p-2 text-crimson-800">{icon}</div>
+        <div className="mt-0.5 rounded-xl bg-cream p-2 text-crimson-800">{icon}</div>
         <div>
-          <div className="font-bold text-stone-900">{title}</div>
-          <div className="text-xs text-stone-500">{description}</div>
+          <div className="text-sm font-bold text-ink">{title}</div>
+          <div className="text-xs text-ink-muted">{description}</div>
         </div>
       </div>
       <span
         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-          checked ? 'bg-crimson-700' : 'bg-stone-300'
+          checked ? 'bg-crimson-800' : 'bg-stone-300'
         }`}
       >
         <span
@@ -50,36 +52,139 @@ function ToggleRow({
 }
 
 export function SettingsModal({ open, onClose, settings, onChange }: SettingsModalProps) {
+  const [voices, setVoices] = useState<VoiceOption[]>([]);
+
+  useEffect(() => {
+    if (!open || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const load = () => setVoices(getItalianVoices());
+    load();
+    window.speechSynthesis.addEventListener('voiceschanged', load);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', load);
+  }, [open]);
+
   if (!open) return null;
+
+  const handleTestVoice = () => {
+    speakItalian('25! Natale. È uscita La Tombola di Serena!', {
+      voiceURI: settings.voiceURI,
+      rate: settings.voiceRate,
+    });
+  };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-amber-200 bg-cream p-5 shadow-2xl"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-amber-200/80 bg-cream p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-crimson-900">Impostazioni</h2>
-            <p className="text-xs text-stone-500">Personalizza la partita per casa o la classe</p>
+            <p className="text-xs text-ink-muted">Personalizza aspetto, voce e gioco</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-900"
+            className="rounded-full p-2 text-ink-muted transition hover:bg-stone-200/70 hover:text-ink"
             aria-label="Chiudi impostazioni"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
+          {/* Voice section */}
+          <div className="space-y-2.5 rounded-2xl border border-amber-200/80 bg-surface p-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-ink">
+                <Mic className="h-4 w-4 text-crimson-800" />
+                Voce italiana
+              </div>
+              <button
+                type="button"
+                onClick={handleTestVoice}
+                className="inline-flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-xs font-bold text-crimson-800 transition hover:bg-amber-100"
+              >
+                <Play className="h-3 w-3 fill-current" />
+                Ascolta prova
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-ink-muted">Lettura automatica</span>
+              <button
+                type="button"
+                onClick={() => onChange({ voiceEnabled: !settings.voiceEnabled })}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
+                  settings.voiceEnabled ? 'bg-pine-700' : 'bg-stone-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+                    settings.voiceEnabled ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                Seleziona voce
+              </label>
+              <select
+                value={settings.voiceURI}
+                onChange={(e) => onChange({ voiceURI: e.target.value })}
+                className="w-full rounded-xl border border-stone-200 bg-cream px-3 py-2 text-xs font-semibold text-ink focus:border-crimson-700 focus:outline-none"
+              >
+                <option value="">✨ Automatica (migliore disponibile)</option>
+                {voices.map((v) => (
+                  <option key={v.uri} value={v.uri}>
+                    {v.name} ({v.quality})
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-[11px] leading-snug text-ink-muted">
+                Consiglio: su <strong>Chrome</strong> la voce migliore è <em>Google Italiano</em>, su{' '}
+                <strong>Edge</strong> <em>Elsa/Isabella</em>, su <strong>Mac/iPad</strong>{' '}
+                <em>Federica o Silvia</em>.
+              </p>
+            </div>
+
+            <div>
+              <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-ink-muted">
+                <span>Velocità lettura</span>
+                <span>{settings.voiceRate.toFixed(2)}×</span>
+              </div>
+              <input
+                type="range"
+                min={0.75}
+                max={1.2}
+                step={0.05}
+                value={settings.voiceRate}
+                onChange={(e) => onChange({ voiceRate: Number(e.target.value) })}
+                className="w-full accent-crimson-800"
+              />
+            </div>
+
+            {settings.voiceEnabled && settings.showSmorfia && (
+              <label className="flex cursor-pointer items-center gap-2 pt-0.5 text-xs font-semibold text-ink">
+                <input
+                  type="checkbox"
+                  checked={settings.voiceReadSmorfia}
+                  onChange={() => onChange({ voiceReadSmorfia: !settings.voiceReadSmorfia })}
+                  className="rounded border-stone-300 text-crimson-800 focus:ring-crimson-700"
+                />
+                Leggi anche il significato della Smorfia
+              </label>
+            )}
+          </div>
+
           {/* Theme selector */}
-          <div className="rounded-2xl border border-stone-200/80 bg-white/80 p-3.5">
-            <div className="mb-2.5 flex items-center gap-2 font-bold text-stone-900">
+          <div className="rounded-2xl border border-stone-200/80 bg-surface p-3.5">
+            <div className="mb-2 flex items-center gap-2 text-sm font-bold text-ink">
               <Palette className="h-4 w-4 text-crimson-800" />
               Tema grafico
             </div>
@@ -89,29 +194,29 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                 onClick={() => onChange({ theme: 'natale' })}
                 className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${
                   settings.theme === 'natale'
-                    ? 'border-crimson-700 bg-crimson-800 text-amber-100 shadow-sm'
-                    : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                    ? 'border-crimson-800 bg-crimson-800 text-amber-50'
+                    : 'border-stone-200 bg-cream text-ink hover:bg-amber-50'
                 }`}
               >
-                🎄 Natale
+                Amarena &amp; Oro
               </button>
               <button
                 type="button"
                 onClick={() => onChange({ theme: 'classica' })}
                 className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${
                   settings.theme === 'classica'
-                    ? 'border-blue-700 bg-blue-800 text-white shadow-sm'
-                    : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                    ? 'border-blue-900 bg-blue-900 text-white'
+                    : 'border-stone-200 bg-cream text-ink hover:bg-slate-100'
                 }`}
               >
-                🎲 Classica
+                Blu Majolica
               </button>
             </div>
           </div>
 
           {/* Board layout selector */}
-          <div className="rounded-2xl border border-stone-200/80 bg-white/80 p-3.5">
-            <div className="mb-2.5 flex items-center gap-2 font-bold text-stone-900">
+          <div className="rounded-2xl border border-stone-200/80 bg-surface p-3.5">
+            <div className="mb-2 flex items-center gap-2 text-sm font-bold text-ink">
               <LayoutGrid className="h-4 w-4 text-crimson-800" />
               Disposizione tabellone
             </div>
@@ -121,8 +226,8 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                 onClick={() => onChange({ boardLayout: 'cartelloni' })}
                 className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${
                   settings.boardLayout === 'cartelloni'
-                    ? 'border-amber-500 bg-amber-100 text-crimson-900'
-                    : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                    ? 'border-amber-400 bg-amber-100 text-crimson-900'
+                    : 'border-stone-200 bg-cream text-ink hover:bg-amber-50'
                 }`}
               >
                 6 Cartelloni
@@ -132,8 +237,8 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                 onClick={() => onChange({ boardLayout: 'grid' })}
                 className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${
                   settings.boardLayout === 'grid'
-                    ? 'border-amber-500 bg-amber-100 text-crimson-900'
-                    : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                    ? 'border-amber-400 bg-amber-100 text-crimson-900'
+                    : 'border-stone-200 bg-cream text-ink hover:bg-amber-50'
                 }`}
               >
                 Griglia 9×10
@@ -144,7 +249,7 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
           <ToggleRow
             icon={<Hand className="h-4 w-4" />}
             title="Segna i pallini a mano"
-            description="Come su Play & Learn: clicca il numero estratto sul tabellone per mettere la pedina"
+            description="Clicca il numero estratto sul tabellone per mettere la pedina"
             checked={settings.manualMarking}
             onToggle={() => onChange({ manualMarking: !settings.manualMarking })}
           />
@@ -152,7 +257,7 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
           <ToggleRow
             icon={<Sparkles className="h-4 w-4" />}
             title="Mostra Smorfia Napoletana"
-            description="Visualizza il significato tradizionale sotto al numero estratto"
+            description="Visualizza il significato sotto al numero estratto"
             checked={settings.showSmorfia}
             onToggle={() => onChange({ showSmorfia: !settings.showSmorfia })}
           />
@@ -161,7 +266,7 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
             <ToggleRow
               icon={<Baby className="h-4 w-4" />}
               title="Smorfia modalità scuola"
-              description="Adatta i significati più maliziosi per bambini e classi"
+              description="Versione adatta a bambini e classi"
               checked={settings.kidsMode}
               onToggle={() => onChange({ kidsMode: !settings.kidsMode })}
             />
@@ -170,28 +275,10 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
           <ToggleRow
             icon={<Volume2 className="h-4 w-4" />}
             title="Effetti sonori"
-            description="Suono ruota, campanello di estrazione e fanfara vincite"
+            description="Campanello di estrazione e fanfara vincite"
             checked={settings.soundEnabled}
             onToggle={() => onChange({ soundEnabled: !settings.soundEnabled })}
           />
-
-          <ToggleRow
-            icon={<Mic className="h-4 w-4" />}
-            title="Lettura vocale in italiano"
-            description="Pronuncia automaticamente il numero estratto ad alta voce"
-            checked={settings.voiceEnabled}
-            onToggle={() => onChange({ voiceEnabled: !settings.voiceEnabled })}
-          />
-
-          {settings.voiceEnabled && settings.showSmorfia && (
-            <ToggleRow
-              icon={<Mic className="h-4 w-4" />}
-              title="Leggi anche la Smorfia"
-              description="La voce annuncia sia il numero sia la frase della Smorfia"
-              checked={settings.voiceReadSmorfia}
-              onToggle={() => onChange({ voiceReadSmorfia: !settings.voiceReadSmorfia })}
-            />
-          )}
         </div>
       </div>
     </div>
