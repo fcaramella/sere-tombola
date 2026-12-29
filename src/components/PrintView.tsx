@@ -301,10 +301,10 @@ export function PrintView({ drawn }: PrintViewProps) {
                                 } ${
                                   marked
                                     ? bw
-                                      ? 'border-black bg-black text-white'
+                                      ? 'border-[3px] border-black bg-white text-black ring-2 ring-inset ring-black'
                                       : 't-primary border-[var(--primary-dark)]'
                                     : bw
-                                    ? 'border-black text-black'
+                                    ? 'border border-slate-400 bg-white text-black'
                                     : 't-soft t-ink t-border'
                                 }`}
                               >
@@ -413,7 +413,7 @@ export function PrintView({ drawn }: PrintViewProps) {
                               } ${
                                 cell === null
                                   ? bw
-                                    ? 'border-slate-300 bg-slate-100'
+                                    ? 'border-slate-300 bg-white'
                                     : 't-border bg-[var(--primary-soft)]/55'
                                   : bw
                                   ? 'border-black bg-white text-black'
