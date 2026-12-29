@@ -9,9 +9,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.svg', 'pwa-192x192.svg', 'pwa-512x512.svg'],
       manifest: {
-        name: 'Tombola di Natale — Tabellone e Cartelle',
-        short_name: 'Tombola',
-        description: 'Tabellone interattivo, estrazione casuale con Smorfia Napoletana e voce, cartelle digitali e stampabili per scuola, famiglia e feste.',
+        name: 'La Tombola di Serena — Tabellone e Cartelle',
+        short_name: 'Tombola Serena',
+        description: 'Tabellone interattivo di Serena con estrazione casuale, Smorfia Napoletana e voce, cartelle digitali e stampa A4.',
         theme_color: '#991b1b',
         background_color: '#fdf8f3',
         display: 'standalone',

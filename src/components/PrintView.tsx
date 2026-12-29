@@ -137,7 +137,7 @@ export function PrintView({ drawn }: PrintViewProps) {
           <div>
             <div className="mb-4 text-center">
               <h1 className="font-display text-2xl font-extrabold text-stone-900">
-                Tabellone di verifica — Tombola 1–90
+                La Tombola di Serena — Tabellone di verifica
               </h1>
               <p className="text-xs text-stone-500">
                 {includeDrawn && drawn.length > 0
@@ -186,7 +186,7 @@ export function PrintView({ drawn }: PrintViewProps) {
                   bw ? 'text-black' : 'text-crimson-900'
                 }`}
               >
-                Cartelle della Tombola
+                La Tombola di Serena — Cartelle
               </h1>
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 print:grid-cols-1 print:gap-3">
@@ -211,12 +211,12 @@ export function PrintView({ drawn }: PrintViewProps) {
                       Tombola 1–90
                     </span>
                   </div>
-                  <div className="grid grid-cols-9 gap-1">
+                  <div className="grid grid-cols-9 gap-0.5 sm:gap-1">
                     {cartella.grid.map((row, rIdx) =>
                       row.map((cell, cIdx) => (
                         <div
                           key={`${rIdx}-${cIdx}`}
-                          className={`flex aspect-square items-center justify-center rounded border text-sm font-black sm:text-base ${
+                          className={`flex aspect-square items-center justify-center rounded border text-xs font-black sm:text-sm md:text-base ${
                             cell === null
                               ? bw
                                 ? 'border-stone-300 bg-stone-100'

@@ -200,6 +200,30 @@ export default function App() {
     tick();
   }, [drawn, isSpinning, settings]);
 
+  // Spacebar shortcut on Tabellone tab for easy LIM / desktop extraction
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (tab !== 'tabellone' || settingsOpen || celebration) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'BUTTON' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handleDraw();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [tab, settingsOpen, celebration, handleDraw]);
+
   const handleUndo = useCallback(() => {
     setDrawn((prev) => {
       if (prev.length === 0) return prev;
@@ -333,12 +357,12 @@ export default function App() {
             <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-amber-300 bg-cream font-display text-sm font-extrabold text-crimson-900 shadow-sm sm:h-10 sm:w-10 sm:text-base">
               90
             </div>
-            <div>
-              <h1 className="font-display text-base font-extrabold leading-tight tracking-tight sm:text-xl">
-                {isNatale ? 'Tombola di Natale' : 'Tombola Italiana'}
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-base font-extrabold leading-tight tracking-tight sm:text-xl">
+                La Tombola di Serena
               </h1>
               <p className="hidden text-[11px] font-semibold text-amber-200/90 sm:block">
-                Tabellone interattivo, cartelle e stampa
+                {isNatale ? 'Edizione Natale · Tabellone e cartelle' : 'Edizione Classica · Tabellone e cartelle'}
               </p>
             </div>
           </div>
@@ -418,6 +442,7 @@ export default function App() {
             onUndo={handleUndo}
             onReset={handleReset}
             settings={settings}
+            onUpdateSettings={updateSettings}
             claimedPrizes={claimedPrizes}
             onClaimPrize={handleClaimPrize}
             isFullscreen={isFullscreen}

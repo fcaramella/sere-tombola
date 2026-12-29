@@ -9,6 +9,9 @@ import {
   Volume2,
   CheckCheck,
   Sparkles,
+  Hand,
+  LayoutGrid,
+  Mic,
 } from 'lucide-react';
 import { getSmorfiaLabel, getSmorfiaNap } from '../data/smorfia';
 import { getTabelloneBlocks, PRIZE_LABELS, type PrizeType } from '../utils/cartella';
@@ -26,6 +29,7 @@ interface TabelloneViewProps {
   onUndo: () => void;
   onReset: () => void;
   settings: GameSettings;
+  onUpdateSettings: (patch: Partial<GameSettings>) => void;
   claimedPrizes: PrizeType[];
   onClaimPrize: (prize: PrizeType) => void;
   isFullscreen: boolean;
@@ -45,6 +49,7 @@ export function TabelloneView({
   onUndo,
   onReset,
   settings,
+  onUpdateSettings,
   claimedPrizes,
   onClaimPrize,
   isFullscreen,
@@ -97,8 +102,10 @@ export function TabelloneView({
             ? `${n} — ${getSmorfiaLabel(n, settings.kidsMode)}`
             : `Numero ${n}`
         }
-        className={`relative flex aspect-square select-none items-center justify-center rounded-full font-extrabold transition-all duration-200 ${
-          compact ? 'text-xs sm:text-sm md:text-base' : 'text-sm sm:text-base lg:text-lg'
+        className={`relative flex aspect-square min-w-0 select-none items-center justify-center rounded-full font-extrabold transition-all duration-200 ${
+          compact
+            ? 'text-[11px] sm:text-sm md:text-base lg:text-lg'
+            : 'text-sm sm:text-base lg:text-lg xl:text-xl'
         } ${
           marked
             ? `${chipClass} scale-[1.03] text-amber-50 ${
@@ -234,7 +241,10 @@ export function TabelloneView({
               {remaining === 0 ? 'Tutti estratti!' : isSpinning ? 'Estraggo...' : 'Estrai numero'}
             </button>
 
-            <div className="mt-2.5 text-xs font-semibold text-stone-500">
+            <div className="mt-2.5 hidden text-[11px] font-semibold text-stone-400 lg:block">
+              Suggerimento: premi <kbd className="rounded border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[10px] font-bold text-stone-600">Spazio</kbd> per estrarre
+            </div>
+            <div className="mt-1.5 text-xs font-semibold text-stone-500">
               {remaining > 0 ? `Rimangono ${remaining} numeri nel panariello` : 'Partita completata 🎉'}
             </div>
           </div>
@@ -319,43 +329,96 @@ export function TabelloneView({
 
       {/* RIGHT / MAIN: Full 1–90 Tabellone */}
       <section className="rounded-3xl border border-amber-200/90 bg-white/90 p-3 shadow-xl shadow-stone-900/5 backdrop-blur sm:p-4 md:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-bold text-crimson-900 sm:text-xl">
-            Tabellone 1 – 90
-          </h2>
-          <div className="flex items-center gap-3 text-xs font-semibold text-stone-500">
-            <span className="inline-flex items-center gap-1.5">
-              <span className={`inline-block h-3.5 w-3.5 rounded-full ${chipClass}`} />
+        <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-lg font-bold text-crimson-900 sm:text-xl">
+              Tabellone 1 – 90
+            </h2>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500">
+              <span className={`inline-block h-3 w-3 rounded-full ${chipClass}`} />
               Estratto
             </span>
-            {settings.manualMarking && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-amber-400 bg-amber-100" />
-                Da segnare
-              </span>
-            )}
+          </div>
+
+          {/* 1-tap quick controls */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateSettings({
+                  boardLayout: settings.boardLayout === 'cartelloni' ? 'grid' : 'cartelloni',
+                })
+              }
+              className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-extrabold text-stone-700 transition hover:border-amber-300 hover:bg-amber-50"
+              title="Cambia vista tabellone"
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              {settings.boardLayout === 'cartelloni' ? '6 Cartelloni' : 'Griglia 9×10'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ manualMarking: !settings.manualMarking })}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                settings.manualMarking
+                  ? 'border-amber-400 bg-amber-100 text-amber-950'
+                  : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-amber-50'
+              }`}
+              title="Segna i pallini manualmente"
+            >
+              <Hand className="h-3.5 w-3.5" />
+              Pallini
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ showSmorfia: !settings.showSmorfia })}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                settings.showSmorfia
+                  ? 'border-amber-400 bg-amber-100 text-amber-950'
+                  : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-amber-50'
+              }`}
+              title="Mostra o nascondi Smorfia"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Smorfia
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ voiceEnabled: !settings.voiceEnabled })}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                settings.voiceEnabled
+                  ? 'border-pine-600 bg-pine-700 text-white'
+                  : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-amber-50'
+              }`}
+              title="Attiva o disattiva voce italiana"
+            >
+              <Mic className="h-3.5 w-3.5" />
+              Voce
+            </button>
           </div>
         </div>
 
         {settings.boardLayout === 'cartelloni' ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5">
             {blocks.map((block, bIdx) => (
               <div
                 key={bIdx}
-                className={`rounded-2xl border p-2 sm:p-2.5 ${
+                className={`rounded-2xl border p-1.5 sm:p-2.5 ${
                   isNatale
                     ? 'border-amber-200/90 bg-gradient-to-br from-cream to-amber-50/40'
                     : 'border-slate-200 bg-slate-50/60'
                 }`}
               >
-                <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+                <div className="grid grid-cols-5 gap-1 sm:gap-2">
                   {block.flat().map((n) => renderCell(n))}
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-10 gap-1 sm:gap-1.5 md:gap-2">
+          <div className="grid grid-cols-10 gap-0.5 sm:gap-1.5 md:gap-2">
             {Array.from({ length: 90 }, (_, i) => renderCell(i + 1, true))}
           </div>
         )}

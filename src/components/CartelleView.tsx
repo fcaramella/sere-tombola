@@ -162,15 +162,15 @@ export function CartelleView({
                 )}
               </div>
 
-              <div className="overflow-x-auto">
-                <div className="grid min-w-[300px] grid-cols-9 gap-1 rounded-2xl border border-amber-200 bg-cream p-1.5 sm:gap-1.5 sm:p-2">
+              <div className="w-full">
+                <div className="grid w-full grid-cols-9 gap-0.5 rounded-2xl border border-amber-200 bg-cream p-1 sm:gap-1.5 sm:p-2">
                   {cartella.grid.map((row, rIdx) =>
                     row.map((cell, cIdx) => {
                       if (cell === null) {
                         return (
                           <div
                             key={`${rIdx}-${cIdx}`}
-                            className={`aspect-square rounded-lg border border-dashed ${
+                            className={`aspect-square rounded-md border border-dashed sm:rounded-lg ${
                               isNatale
                                 ? 'border-amber-200/70 bg-amber-50/40'
                                 : 'border-slate-200 bg-slate-100/50'
@@ -191,7 +191,7 @@ export function CartelleView({
                             if (settings.soundEnabled) playChipTap();
                             onToggleCell(cartella.id, cell);
                           }}
-                          className={`relative flex aspect-square items-center justify-center rounded-lg border text-sm font-black transition active:scale-90 sm:rounded-xl sm:text-base md:text-lg ${
+                          className={`relative flex aspect-square min-w-0 items-center justify-center rounded-md border text-xs font-black transition active:scale-90 sm:rounded-xl sm:text-base md:text-lg ${
                             isMarked
                               ? 'border-amber-400 bg-white text-amber-50 shadow-inner'
                               : isExtractedUnmarked
@@ -201,7 +201,7 @@ export function CartelleView({
                         >
                           {isMarked ? (
                             <span
-                              className={`flex h-[84%] w-[84%] items-center justify-center rounded-full ${chipClass} animate-pop-in text-xs font-black text-amber-50 sm:text-sm md:text-base`}
+                              className={`flex h-[86%] w-[86%] items-center justify-center rounded-full ${chipClass} animate-pop-in text-[11px] font-black text-amber-50 sm:text-sm md:text-base`}
                             >
                               {cell}
                             </span>
