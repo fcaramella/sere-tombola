@@ -377,9 +377,9 @@ export default function App() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
           {/* Brand */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5 md:flex-none">
             <div
-              className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-gold-300 font-display text-sm font-extrabold text-amber-50 shadow-sm sm:h-10 sm:w-10 sm:text-base ${
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-gold-300 font-display text-sm font-extrabold text-amber-50 shadow-sm sm:h-10 sm:w-10 sm:text-base ${
                 isNatale ? 'tombola-chip' : 'tombola-chip-classic'
               }`}
             >
@@ -387,7 +387,7 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <h1
-                className={`truncate font-display text-base font-extrabold leading-tight tracking-tight sm:text-xl ${
+                className={`truncate font-display text-sm font-extrabold leading-tight tracking-tight sm:text-xl ${
                   isNatale ? 'text-crimson-900' : 'text-blue-950'
                 }`}
               >
@@ -429,12 +429,12 @@ export default function App() {
           </nav>
 
           {/* Right Quick Actions */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             {installPrompt && (
               <button
                 type="button"
                 onClick={handleInstall}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-crimson-800 px-3 py-1.5 text-xs font-bold text-amber-50 shadow-sm transition hover:bg-crimson-900"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-crimson-800 px-2.5 text-xs font-bold text-amber-50 shadow-sm transition hover:bg-crimson-900 sm:px-3"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Installa</span>
@@ -443,7 +443,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-              className="rounded-xl p-2 text-ink-muted transition hover:bg-stone-200/60 hover:text-ink"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted transition hover:bg-stone-200/60 hover:text-ink"
               title={settings.soundEnabled ? 'Disattiva audio' : 'Attiva audio'}
               aria-label={settings.soundEnabled ? 'Disattiva audio' : 'Attiva audio'}
             >
@@ -456,7 +456,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-cream px-3 py-1.5 text-xs font-bold text-ink transition hover:border-amber-300 hover:bg-amber-50"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-cream px-2.5 text-xs font-bold text-ink transition hover:border-amber-300 hover:bg-amber-50 sm:px-3"
               aria-label="Apri impostazioni"
             >
               <Settings className="h-4 w-4 text-crimson-800" />

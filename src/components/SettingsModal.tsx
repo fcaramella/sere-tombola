@@ -62,6 +62,15 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
     return () => window.speechSynthesis.removeEventListener('voiceschanged', load);
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   if (!open) return null;
 
   const handleTestVoice = () => {
@@ -80,13 +89,19 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-stone-950/50 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Impostazioni"
     >
       <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-amber-200/80 bg-cream p-5 shadow-2xl"
+        className="max-h-[88dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl border-t border-amber-200/80 bg-cream px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:max-h-[90dvh] sm:rounded-3xl sm:border sm:p-5"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Mobile drag handle */}
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-stone-300/80 sm:hidden" />
+
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-crimson-900">Impostazioni</h2>
