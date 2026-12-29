@@ -49,11 +49,11 @@ export function PrintView({ drawn }: PrintViewProps) {
       ? 'text-xl sm:text-3xl md:text-4xl print:text-[32px] print:leading-none'
       : printSize === 'grandi'
       ? 'text-base sm:text-2xl print:text-[24px] print:leading-none'
-      : 'text-xs sm:text-sm md:text-base print:text-[15px]';
+      : 'text-xs sm:text-sm print:text-[13px] print:leading-none';
 
   const cellBoxClass =
     printSize === 'giganti'
-      ? 'aspect-[1/1.1] rounded-lg border-2'
+      ? 'aspect-[1/1.15] rounded-lg border-2'
       : printSize === 'grandi'
       ? 'aspect-[1/1.05] rounded-md border-[1.5px]'
       : 'aspect-square rounded border';
@@ -319,12 +319,12 @@ export function PrintView({ drawn }: PrintViewProps) {
           </div>
         ) : (
           <div
-            className={`grid grid-cols-1 gap-3 print:grid-cols-1 ${
+            className={`grid gap-3 ${
               printSize === 'standard'
-                ? 'md:grid-cols-2 print:gap-2'
+                ? 'grid-cols-1 md:grid-cols-2 print:grid-cols-2 print:gap-3'
                 : printSize === 'grandi'
-                ? 'print:gap-3.5'
-                : 'print:gap-5'
+                ? 'grid-cols-1 print:grid-cols-1 print:gap-4'
+                : 'grid-cols-1 print:grid-cols-1 print:gap-6'
             }`}
           >
             {sheetCartelle.map((cartella, idx) => (
