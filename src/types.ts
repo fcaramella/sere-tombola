@@ -1,14 +1,16 @@
 export type AppTab = 'tabellone' | 'cartelle' | 'stampa';
 export type ThemeMode = 'natale' | 'classica';
 export type BoardLayout = 'cartelloni' | 'grid';
+export type VoicePack = 'isabella' | 'diego' | 'browser';
 
 export interface GameSettings {
   theme: ThemeMode;
   soundEnabled: boolean;
   voiceEnabled: boolean;
+  voicePack: VoicePack;
   voiceReadSmorfia: boolean;
-  voiceURI: string; // '' = auto-select best Italian voice
-  voiceRate: number; // 0.75 – 1.2
+  voiceURI: string; // used only when voicePack === 'browser'
+  voiceRate: number; // 0.8 – 1.2
   showSmorfia: boolean;
   kidsMode: boolean;
   boardLayout: BoardLayout;
@@ -18,10 +20,11 @@ export interface GameSettings {
 export const DEFAULT_SETTINGS: GameSettings = {
   theme: 'natale',
   soundEnabled: true,
-  voiceEnabled: false,
+  voiceEnabled: true,
+  voicePack: 'isabella',
   voiceReadSmorfia: false,
   voiceURI: '',
-  voiceRate: 0.96,
+  voiceRate: 1.0,
   showSmorfia: true,
   kidsMode: true,
   boardLayout: 'cartelloni',

@@ -23,11 +23,11 @@ import {
   type PrizeType,
 } from './utils/cartella';
 import {
-  formatDrawAnnouncement,
   playDrawChime,
+  playNumberAudio,
+  playPrizeAudio,
   playTick,
   playWinFanfare,
-  speakItalian,
 } from './utils/audio';
 import { DEFAULT_SETTINGS, type AppTab, type GameSettings } from './types';
 
@@ -199,11 +199,12 @@ export default function App() {
         if (settings.soundEnabled) playDrawChime();
         if (settings.voiceEnabled) {
           const label = getSmorfiaLabel(finalNum, settings.kidsMode);
-          const phrase = formatDrawAnnouncement(
-            finalNum,
-            settings.voiceReadSmorfia && label ? label : undefined
-          );
-          speakItalian(phrase, { voiceURI: settings.voiceURI, rate: settings.voiceRate });
+          playNumberAudio(finalNum, {
+            voicePack: settings.voicePack,
+            voiceURI: settings.voiceURI,
+            rate: settings.voiceRate,
+            smorfiaLabel: settings.voiceReadSmorfia && label ? label : undefined,
+          });
         }
       }
     };
@@ -267,14 +268,22 @@ export default function App() {
       setCelebration({ prize, source });
       if (settings.soundEnabled) playWinFanfare();
       if (settings.voiceEnabled) {
-        speakItalian(PRIZE_LABELS[prize], {
+        playPrizeAudio(prize, {
+          voicePack: settings.voicePack,
           voiceURI: settings.voiceURI,
           rate: settings.voiceRate,
         });
       }
       fireConfetti(prize === 'tombola' || prize === 'cinquina');
     },
-    [fireConfetti, settings.soundEnabled, settings.voiceEnabled, settings.voiceURI, settings.voiceRate]
+    [
+      fireConfetti,
+      settings.soundEnabled,
+      settings.voiceEnabled,
+      settings.voicePack,
+      settings.voiceURI,
+      settings.voiceRate,
+    ]
   );
 
   const handleClaimPrize = useCallback(

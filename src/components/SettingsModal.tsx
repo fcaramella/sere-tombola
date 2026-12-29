@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, Volume2, Mic, Sparkles, LayoutGrid, Hand, Palette, Baby, Play } from 'lucide-react';
-import { getItalianVoices, speakItalian, type VoiceOption } from '../utils/audio';
-import type { GameSettings } from '../types';
+import { getItalianVoices, playVoicePreview, type VoiceOption } from '../utils/audio';
+import type { GameSettings, VoicePack } from '../types';
 
 interface SettingsModalProps {
   open: boolean;
@@ -65,11 +65,18 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
   if (!open) return null;
 
   const handleTestVoice = () => {
-    speakItalian('25! Natale. È uscita La Tombola di Serena!', {
+    playVoicePreview({
+      voicePack: settings.voicePack,
       voiceURI: settings.voiceURI,
       rate: settings.voiceRate,
     });
   };
+
+  const voicePacks: { id: VoicePack; label: string; sub: string }[] = [
+    { id: 'isabella', label: 'Isabella', sub: 'Naturale ♀' },
+    { id: 'diego', label: 'Diego', sub: 'Naturale ♂' },
+    { id: 'browser', label: 'Browser', sub: 'Sistema' },
+  ];
 
   return (
     <div
@@ -83,7 +90,7 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-crimson-900">Impostazioni</h2>
-            <p className="text-xs text-ink-muted">Personalizza aspetto, voce e gioco</p>
+            <p className="text-xs text-ink-muted">Personalizza voce, aspetto e regole</p>
           </div>
           <button
             type="button"
@@ -97,11 +104,11 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
 
         <div className="space-y-2.5">
           {/* Voice section */}
-          <div className="space-y-2.5 rounded-2xl border border-amber-200/80 bg-surface p-3.5">
+          <div className="space-y-3 rounded-2xl border border-amber-200/80 bg-surface p-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-bold text-ink">
                 <Mic className="h-4 w-4 text-crimson-800" />
-                Voce italiana
+                Voce italiana HD
               </div>
               <button
                 type="button"
@@ -109,12 +116,12 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                 className="inline-flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-xs font-bold text-crimson-800 transition hover:bg-amber-100"
               >
                 <Play className="h-3 w-3 fill-current" />
-                Ascolta prova
+                Ascolta
               </button>
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-ink-muted">Lettura automatica</span>
+              <span className="text-xs font-semibold text-ink-muted">Annuncia numeri estratti</span>
               <button
                 type="button"
                 onClick={() => onChange({ voiceEnabled: !settings.voiceEnabled })}
@@ -131,27 +138,75 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                Seleziona voce
-              </label>
-              <select
-                value={settings.voiceURI}
-                onChange={(e) => onChange({ voiceURI: e.target.value })}
-                className="w-full rounded-xl border border-stone-200 bg-cream px-3 py-2 text-xs font-semibold text-ink focus:border-crimson-700 focus:outline-none"
-              >
-                <option value="">✨ Automatica (migliore disponibile)</option>
-                {voices.map((v) => (
-                  <option key={v.uri} value={v.uri}>
-                    {v.name} ({v.quality})
-                  </option>
+              <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                Scegli voce
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {voicePacks.map((vp) => (
+                  <button
+                    key={vp.id}
+                    type="button"
+                    onClick={() => {
+                      onChange({ voicePack: vp.id });
+                      playVoicePreview({
+                        voicePack: vp.id,
+                        voiceURI: settings.voiceURI,
+                        rate: settings.voiceRate,
+                      });
+                    }}
+                    className={`rounded-xl border px-2 py-2 text-center transition ${
+                      settings.voicePack === vp.id
+                        ? 'border-crimson-800 bg-crimson-800 text-amber-50 shadow-sm'
+                        : 'border-stone-200 bg-cream text-ink hover:border-amber-300'
+                    }`}
+                  >
+                    <div className="text-xs font-extrabold">{vp.label}</div>
+                    <div
+                      className={`text-[10px] font-medium ${
+                        settings.voicePack === vp.id ? 'text-amber-100' : 'text-ink-muted'
+                      }`}
+                    >
+                      {vp.sub}
+                    </div>
+                  </button>
                 ))}
-              </select>
+              </div>
               <p className="mt-1.5 text-[11px] leading-snug text-ink-muted">
-                Consiglio: su <strong>Chrome</strong> la voce migliore è <em>Google Italiano</em>, su{' '}
-                <strong>Edge</strong> <em>Elsa/Isabella</em>, su <strong>Mac/iPad</strong>{' '}
-                <em>Federica o Silvia</em>.
+                <strong>Isabella</strong> e <strong>Diego</strong> sono voci neurali reali pre-registrate
+                in alta qualità: suonano uguali e naturali su iPhone, iPad, PC, Mac e LIM.
               </p>
             </div>
+
+            {settings.voicePack === 'browser' && (
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                  Voce di sistema
+                </label>
+                <select
+                  value={settings.voiceURI}
+                  onChange={(e) => onChange({ voiceURI: e.target.value })}
+                  className="w-full rounded-xl border border-stone-200 bg-cream px-3 py-2 text-xs font-semibold text-ink focus:border-crimson-700 focus:outline-none"
+                >
+                  <option value="">✨ Automatica</option>
+                  {voices.map((v) => (
+                    <option key={v.uri} value={v.uri}>
+                      {v.name} ({v.quality})
+                    </option>
+                  ))}
+                </select>
+                {settings.showSmorfia && (
+                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      checked={settings.voiceReadSmorfia}
+                      onChange={() => onChange({ voiceReadSmorfia: !settings.voiceReadSmorfia })}
+                      className="rounded border-stone-300 text-crimson-800 focus:ring-crimson-700"
+                    />
+                    Leggi anche la Smorfia
+                  </label>
+                )}
+              </div>
+            )}
 
             <div>
               <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-ink-muted">
@@ -160,7 +215,7 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
               </div>
               <input
                 type="range"
-                min={0.75}
+                min={0.8}
                 max={1.2}
                 step={0.05}
                 value={settings.voiceRate}
@@ -168,18 +223,6 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                 className="w-full accent-crimson-800"
               />
             </div>
-
-            {settings.voiceEnabled && settings.showSmorfia && (
-              <label className="flex cursor-pointer items-center gap-2 pt-0.5 text-xs font-semibold text-ink">
-                <input
-                  type="checkbox"
-                  checked={settings.voiceReadSmorfia}
-                  onChange={() => onChange({ voiceReadSmorfia: !settings.voiceReadSmorfia })}
-                  className="rounded border-stone-300 text-crimson-800 focus:ring-crimson-700"
-                />
-                Leggi anche il significato della Smorfia
-              </label>
-            )}
           </div>
 
           {/* Theme selector */}

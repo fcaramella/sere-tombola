@@ -1,6 +1,9 @@
-// Lightweight Web Audio API sound effects + High-quality Italian Web Speech API announcer
+// Lightweight Web Audio API sound effects + Real Neural Italian MP3 Voice Pack
+import type { PrizeType } from './cartella';
+import type { VoicePack } from '../types';
 
 let audioCtx: AudioContext | null = null;
+let currentClip: HTMLAudioElement | null = null;
 
 function getAudioCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -23,7 +26,7 @@ export function playTick() {
   const gain = ctx.createGain();
   osc.type = 'triangle';
   osc.frequency.setValueAtTime(520 + Math.random() * 140, now);
-  gain.gain.setValueAtTime(0.045, now);
+  gain.gain.setValueAtTime(0.04, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -35,20 +38,20 @@ export function playDrawChime() {
   const ctx = getAudioCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
-  const notes = [523.25, 659.25, 783.99]; // Warm C major chime
+  const notes = [523.25, 659.25, 783.99];
   notes.forEach((freq, i) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    const start = now + i * 0.075;
+    const start = now + i * 0.065;
     osc.frequency.setValueAtTime(freq, start);
     gain.gain.setValueAtTime(0.001, start);
-    gain.gain.linearRampToValueAtTime(0.11, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.36);
+    gain.gain.linearRampToValueAtTime(0.09, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
     osc.connect(gain);
     gain.connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + 0.38);
+    osc.start(now + i * 0.065);
+    osc.stop(start + 0.32);
   });
 }
 
@@ -61,15 +64,15 @@ export function playWinFanfare() {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    const start = now + i * 0.095;
+    const start = now + i * 0.09;
     osc.frequency.setValueAtTime(freq, start);
     gain.gain.setValueAtTime(0.001, start);
-    gain.gain.linearRampToValueAtTime(0.14, start + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+    gain.gain.linearRampToValueAtTime(0.11, start + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(start);
-    osc.stop(start + 0.6);
+    osc.stop(start + 0.5);
   });
 }
 
@@ -90,7 +93,104 @@ export function playChipTap() {
   osc.stop(now + 0.075);
 }
 
-// --- Smart Italian Voice Selection & Ranking ---
+// --- Neural MP3 Clip Playback ---
+
+function stopCurrentVoice() {
+  if (currentClip) {
+    currentClip.pause();
+    currentClip.currentTime = 0;
+    currentClip = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function playMp3(url: string, rate = 1.0, onEnded?: () => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    stopCurrentVoice();
+    const audio = new Audio(url);
+    audio.playbackRate = Math.min(1.25, Math.max(0.75, rate));
+    currentClip = audio;
+    audio.onended = () => {
+      if (currentClip === audio) currentClip = null;
+      onEnded?.();
+      resolve();
+    };
+    audio.onerror = () => {
+      if (currentClip === audio) currentClip = null;
+      reject(new Error(`Audio failed: ${url}`));
+    };
+    audio.play().catch((err) => {
+      if (currentClip === audio) currentClip = null;
+      reject(err);
+    });
+  });
+}
+
+export interface VoicePlayOptions {
+  voicePack?: VoicePack;
+  voiceURI?: string;
+  rate?: number;
+  smorfiaLabel?: string;
+}
+
+export function playNumberAudio(num: number, opts: VoicePlayOptions = {}) {
+  const pack = opts.voicePack ?? 'isabella';
+  const rate = opts.rate ?? 1.0;
+
+  if (pack === 'browser') {
+    speakItalian(formatDrawAnnouncement(num, opts.smorfiaLabel), {
+      voiceURI: opts.voiceURI,
+      rate,
+    });
+    return;
+  }
+
+  playMp3(`/audio/${pack}/${num}.mp3`, rate).catch(() => {
+    // Graceful fallback if offline before cached
+    speakItalian(formatDrawAnnouncement(num, opts.smorfiaLabel), {
+      voiceURI: opts.voiceURI,
+      rate,
+    });
+  });
+}
+
+export function playPrizeAudio(prize: PrizeType, opts: VoicePlayOptions = {}) {
+  const pack = opts.voicePack ?? 'isabella';
+  const rate = opts.rate ?? 1.0;
+
+  if (pack === 'browser') {
+    speakItalian(`${prize}!`, { voiceURI: opts.voiceURI, rate });
+    return;
+  }
+
+  playMp3(`/audio/${pack}/${prize}.mp3`, rate).catch(() => {
+    speakItalian(`${prize}!`, { voiceURI: opts.voiceURI, rate });
+  });
+}
+
+export function playVoicePreview(opts: VoicePlayOptions = {}) {
+  const pack = opts.voicePack ?? 'isabella';
+  const rate = opts.rate ?? 1.0;
+
+  if (pack === 'browser') {
+    speakItalian('Venticinque! Natale. Benvenuti alla Tombola di Serena!', {
+      voiceURI: opts.voiceURI,
+      rate,
+    });
+    return;
+  }
+
+  playMp3(`/audio/${pack}/prova.mp3`, rate).catch(() => {
+    speakItalian('Venticinque! Natale. Benvenuti alla Tombola di Serena!', {
+      voiceURI: opts.voiceURI,
+      rate,
+    });
+  });
+}
+
+// --- Fallback Browser Italian Voice Selection ---
 
 export interface VoiceOption {
   uri: string;
@@ -108,37 +208,22 @@ function scoreItalianVoice(v: SpeechSynthesisVoice): number {
   if (lang === 'it-it' || lang === 'it_it') score += 20;
   else if (lang.startsWith('it')) score += 10;
 
-  // Strongly prefer neural / natural / enhanced voices
   if (/natural|neural|online|wavenet|multilingual/i.test(name)) score += 60;
   if (/premium|enhanced|migliorata/i.test(name)) score += 48;
-
-  // Google italiano on Chrome is significantly clearer than legacy OS voices
   if (/google.*italiano|google it/i.test(name)) score += 44;
-
-  // Microsoft Edge natural Italian voices
   if (/elsa|isabella|diego|giuseppe/i.test(name)) score += 38;
-
-  // Apple macOS / iOS nicer voices
   if (/federica|paola|silvia|luca|eloise|fabiola|emiliano/i.test(name)) score += 28;
-
-  // Penalize robotic/legacy compact voices
-  if (/compact|espeak|festival|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|zarvox/i.test(name)) {
-    score -= 60;
-  }
+  if (/compact|espeak|festival|novelty/i.test(name)) score -= 60;
   if (name === 'alice' || name.startsWith('alice ')) score -= 6;
-  if (name.includes('samantha') || name.includes('daniel')) score -= 30;
-
-  // Slight preference for non-local cloud neural voices when available
   if (!v.localService) score += 6;
-
   return score;
 }
 
 export function getItalianVoices(): VoiceOption[] {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
   const all = window.speechSynthesis.getVoices();
-  const itVoices = all.filter((v) => v.lang.toLowerCase().startsWith('it'));
-  return itVoices
+  return all
+    .filter((v) => v.lang.toLowerCase().startsWith('it'))
     .map((v) => {
       const score = scoreItalianVoice(v);
       const quality: VoiceOption['quality'] =
@@ -147,8 +232,7 @@ export function getItalianVoices(): VoiceOption[] {
         uri: v.voiceURI,
         name: v.name
           .replace(/Microsoft\s+/i, '')
-          .replace(/Online \(Natural\) - /i, '· ')
-          .replace(/Google\s+/i, 'Google '),
+          .replace(/Online \(Natural\) - /i, '· '),
         lang: v.lang,
         quality,
         score,
@@ -161,12 +245,10 @@ export function pickBestItalianVoice(preferredURI?: string): SpeechSynthesisVoic
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const all = window.speechSynthesis.getVoices();
   if (all.length === 0) return null;
-
   if (preferredURI) {
     const exact = all.find((v) => v.voiceURI === preferredURI);
     if (exact) return exact;
   }
-
   const ranked = getItalianVoices();
   if (ranked.length === 0) return null;
   return all.find((v) => v.voiceURI === ranked[0].uri) ?? null;
@@ -181,40 +263,20 @@ export function speakItalian(text: string, opts: SpeakOptions = {}) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     const synth = window.speechSynthesis;
-    synth.cancel();
-
-    const doSpeak = () => {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'it-IT';
-      utter.rate = opts.rate ?? 0.96;
-      utter.pitch = 1.0;
-      const chosen = pickBestItalianVoice(opts.voiceURI);
-      if (chosen) utter.voice = chosen;
-      synth.speak(utter);
-    };
-
-    // Chrome sometimes returns empty getVoices() until voiceschanged fires
-    if (synth.getVoices().length === 0) {
-      const onVoices = () => {
-        synth.removeEventListener('voiceschanged', onVoices);
-        doSpeak();
-      };
-      synth.addEventListener('voiceschanged', onVoices);
-      window.setTimeout(() => {
-        synth.removeEventListener('voiceschanged', onVoices);
-        doSpeak();
-      }, 250);
-    } else {
-      doSpeak();
-    }
+    stopCurrentVoice();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'it-IT';
+    utter.rate = opts.rate ?? 0.96;
+    utter.pitch = 1.0;
+    const chosen = pickBestItalianVoice(opts.voiceURI);
+    if (chosen) utter.voice = chosen;
+    synth.speak(utter);
   } catch {
     // Ignore speech errors silently
   }
 }
 
 export function formatDrawAnnouncement(num: number, smorfiaLabel?: string): string {
-  if (smorfiaLabel) {
-    return `${num}! ${smorfiaLabel}.`;
-  }
+  if (smorfiaLabel) return `${num}! ${smorfiaLabel}.`;
   return `Numero ${num}!`;
 }
